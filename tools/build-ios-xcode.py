@@ -109,9 +109,9 @@ def main():
     project = out / 'workspace'
     plugins = out / 'ios/managed-plugins'
     if not args.resume_after_import:
-        if out.exists():
-            shutil.rmtree(out)
-        out.mkdir(parents=True, mode=0o700)
+        if out.exists() and any(out.iterdir()):
+            raise RuntimeError(f"Refusing to overwrite non-empty build output directory: {out}")
+        out.mkdir(parents=True, mode=0o700, exist_ok=True)
         plugins.parent.mkdir(parents=True, exist_ok=True)
 
         lua_lib = ROOT / 'unity/OpenBonk/Assets/Plugins/iOS/libmegabonk_lua.a'
