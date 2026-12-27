@@ -178,6 +178,7 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         var stick = baseRect.gameObject.AddComponent<AndroidTouchStick>();
         stick.look = name == "Look";
         stick.knob = knob;
+        stick.RefreshStyle();
     }
 
     private AndroidTouchButton CreateButton(RectTransform parent, string action, Vector2 position, float size, bool top = false)
@@ -289,6 +290,23 @@ internal sealed class AndroidTouchStick : MonoBehaviour, IPointerDownHandler, ID
         if (look) AndroidTouchInput.Look = value; else AndroidTouchInput.Move = value;
         if (knob != null) knob.anchoredPosition = value * radius;
     }
+    internal void RefreshStyle()
+    {
+        var background = GetComponent<Image>();
+        if (background != null)
+            background.color = PlayerPrefs.GetInt("openbonk.touch.layout.style", 1) != 0
+                ? new Color(.10f, .18f, .22f, .30f)
+                : new Color(.08f, .12f, .14f, .86f);
+        if (knob != null)
+        {
+            var knobImage = knob.GetComponent<Image>();
+            if (knobImage != null)
+                knobImage.color = PlayerPrefs.GetInt("openbonk.touch.layout.style", 1) != 0
+                    ? new Color(.82f, .94f, 1f, .48f)
+                    : new Color(.92f, .96f, .98f, .88f);
+        }
+    }
+
     private void Cancel()
     {
         pointer = int.MinValue; autoRun = autoRunArmed = false;
@@ -326,7 +344,9 @@ internal sealed class AndroidTouchButton : MonoBehaviour, IPointerDownHandler, I
 
     private static Color ButtonColor(string action, bool xbox)
     {
-        if (!xbox) return action == "Interact" ? new Color(.20f, .41f, .45f, .72f) : new Color(.10f, .15f, .17f, .64f);
+        bool glass = PlayerPrefs.GetInt("openbonk.touch.layout.style", 1) != 0;
+        if (!xbox && glass) return action == "Interact" ? new Color(.22f, .58f, .66f, .38f) : new Color(.10f, .18f, .22f, .30f);
+        if (!xbox) return action == "Interact" ? new Color(.20f, .41f, .45f, .88f) : new Color(.10f, .15f, .17f, .86f);
         if (string.Equals(action, "Jump", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "Jump Bhop", StringComparison.OrdinalIgnoreCase)) return new Color(.28f, .60f, .24f, .72f);
         if (string.Equals(action, "Slide", StringComparison.OrdinalIgnoreCase)) return new Color(.70f, .18f, .20f, .72f);
         if (string.Equals(action, "Interact", StringComparison.OrdinalIgnoreCase)) return new Color(.16f, .42f, .70f, .72f);
@@ -377,6 +397,7 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
     private TextMeshProUGUI selectedLabel;
     private TextMeshProUGUI toggleLabel;
     private TextMeshProUGUI labelsLabel;
+    private TextMeshProUGUI styleLabel;
     private Image toggleBackground;
     private int profileSlot = 1;
     private bool pausedForEditing;
@@ -424,6 +445,8 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
         MakeButton(bar, "Save", new Vector2(-80, -195), new Vector2(165, 64), SaveProfile, true);
         MakeButton(bar, "Load", new Vector2(100, -195), new Vector2(165, 64), LoadProfile, true);
         MakeButton(bar, "Auto run", new Vector2(280, -195), new Vector2(165, 64), ToggleAutoRun, true);
+        var style = MakeButton(bar, "Style", new Vector2(500, -125), new Vector2(180, 64), ToggleStyle, true);
+        styleLabel = style.GetComponentInChildren<TextMeshProUGUI>();
         var labels = MakeButton(bar, "Labels", new Vector2(470, -195), new Vector2(180, 64), ToggleLabels, true);
         labelsLabel = labels.GetComponentInChildren<TextMeshProUGUI>();
         var text = new GameObject("Selection", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -434,6 +457,7 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
         toolbar.SetActive(false);
         toggle.transform.SetAsLastSibling();
         RefreshLabelsButton();
+        RefreshStyleLabel();
         RefreshToggleLabel();
     }
 
@@ -484,6 +508,19 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
     }
     private void ChangeOpacity(float delta) { if (selected != null) selected.SetOpacity(selected.Opacity + delta); Refresh(); }
     private void ToggleGrid() { PlayerPrefs.SetInt(Prefix + "grid", SnapToGrid ? 0 : 1); Refresh(); }
+    private void ToggleStyle()
+    {
+        PlayerPrefs.SetInt(Prefix + "style", PlayerPrefs.GetInt(Prefix + "style", 1) == 0 ? 1 : 0);
+        foreach (var button in buttons) button.RefreshLabel();
+        foreach (var stick in safe.GetComponentsInChildren<AndroidTouchStick>(true)) stick.RefreshStyle();
+        PlayerPrefs.Save();
+        RefreshStyleLabel();
+        Refresh();
+    }
+    private void RefreshStyleLabel()
+    {
+        if (styleLabel != null) styleLabel.text = PlayerPrefs.GetInt(Prefix + "style", 1) != 0 ? "Glass: ON" : "Solid: ON";
+    }
     private void ToggleAutoRun() { PlayerPrefs.SetInt(Prefix + "autorun", PlayerPrefs.GetInt(Prefix + "autorun", 0) == 0 ? 1 : 0); Refresh(); }
     private void ToggleLabels()
     {
@@ -501,21 +538,26 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
     private void SaveProfile()
     {
         foreach (var target in targets) target.CopyToProfile(SlotKey);
-        PlayerPrefs.SetInt(SlotKey + "grid", SnapToGrid ? 1 : 0); PlayerPrefs.SetInt(SlotKey + "autorun", PlayerPrefs.GetInt(Prefix + "autorun", 0)); PlayerPrefs.SetInt(SlotKey + "exists", 1); PlayerPrefs.Save(); Refresh();
+        PlayerPrefs.SetInt(SlotKey + "grid", SnapToGrid ? 1 : 0); PlayerPrefs.SetInt(SlotKey + "autorun", PlayerPrefs.GetInt(Prefix + "autorun", 0)); PlayerPrefs.SetInt(SlotKey + "style", PlayerPrefs.GetInt(Prefix + "style", 1)); PlayerPrefs.SetInt(SlotKey + "exists", 1); PlayerPrefs.Save(); Refresh();
     }
     private void LoadProfile()
     {
         if (PlayerPrefs.GetInt(SlotKey + "exists", 0) == 0) { selectedLabel.text = Spanish ? "Perfil vacío" : "Empty profile"; return; }
         foreach (var target in targets) target.CopyFromProfile(SlotKey);
         PlayerPrefs.SetInt(Prefix + "grid", PlayerPrefs.GetInt(SlotKey + "grid", 0)); PlayerPrefs.SetInt(Prefix + "autorun", PlayerPrefs.GetInt(SlotKey + "autorun", 0));
-        foreach (var button in buttons) button.RefreshLabel(); selected = null; swapFrom = null;
+        PlayerPrefs.SetInt(Prefix + "style", PlayerPrefs.GetInt(SlotKey + "style", 1));
+        foreach (var button in buttons) button.RefreshLabel();
+        foreach (var stick in safe.GetComponentsInChildren<AndroidTouchStick>(true)) stick.RefreshStyle();
+        RefreshStyleLabel(); selected = null; swapFrom = null;
         foreach (var target in targets) target.UpdateAppearance(); PlayerPrefs.Save(); Refresh();
     }
     private void ResetLayout()
     {
         swapFrom = null; foreach (var target in targets) target.ResetLayout();
-        PlayerPrefs.DeleteKey(Prefix + "grid"); PlayerPrefs.DeleteKey(Prefix + "autorun");
-        foreach (var button in buttons) button.RefreshLabel(); PlayerPrefs.Save(); Refresh();
+        PlayerPrefs.DeleteKey(Prefix + "grid"); PlayerPrefs.DeleteKey(Prefix + "autorun"); PlayerPrefs.DeleteKey(Prefix + "style");
+        foreach (var button in buttons) button.RefreshLabel();
+        foreach (var stick in safe.GetComponentsInChildren<AndroidTouchStick>(true)) stick.RefreshStyle();
+        RefreshStyleLabel(); PlayerPrefs.Save(); Refresh();
     }
     internal void RefreshToggleLabel()
     {
@@ -679,7 +721,7 @@ internal static class AndroidTouchSettingsBridge
     private static readonly string[] Ids = { "Move", "Look", "Jump", "Slide", "Interact", "Aim", "MapOverlay", "Pause" };
     private static void ForEachKey(Action<string, char> visit)
     {
-        visit(Prefix + "grid", 'i'); visit(Prefix + "autorun", 'i'); visit(Prefix + "labels", 'i');
+        visit(Prefix + "grid", 'i'); visit(Prefix + "autorun", 'i'); visit(Prefix + "labels", 'i'); visit(Prefix + "style", 'i');
         for (int slot = 0; slot <= 3; slot++)
         {
             string root = slot == 0 ? Prefix : Prefix + "profile." + slot + ".";
