@@ -70,15 +70,27 @@ if missing:
 
   ios-to-pc)
     mkdir -p "$BACKUP_ROOT/pc-$TS" "$STAGE_DIR/pull"
-    cp -R "$STEAM_SAVES/CloudDir/$STEAM_ID" "$BACKUP_ROOT/pc-$TS/"
     xcrun devicectl device copy from --device "$DEVICE_UDID" --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" \
       --source Documents/Saves/CloudDir/0/progression.json --destination "$STAGE_DIR/pull/progression.json"
     xcrun devicectl device copy from --device "$DEVICE_UDID" --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" \
       --source Documents/Saves/CloudDir/0/stats.json --destination "$STAGE_DIR/pull/stats.json"
-    cp "$STAGE_DIR/pull/progression.json" "$STEAM_SAVES/CloudDir/$STEAM_ID/progression.json"
-    cp "$STAGE_DIR/pull/progression.json" "$STEAM_SAVES/CloudDir/$STEAM_ID/progression.json.bak"
-    cp "$STAGE_DIR/pull/stats.json" "$STEAM_SAVES/CloudDir/$STEAM_ID/stats.json"
-    cp "$STAGE_DIR/pull/stats.json" "$STEAM_SAVES/CloudDir/$STEAM_ID/stats.json.bak"
+
+    # Validate both pulled saves before creating or replacing any PC-side files.
+    python3 -c '
+import json, sys
+for path in sys.argv[1:]:
+    with open(path, "r", encoding="utf-8") as f:
+        json.load(f)
+' "$STAGE_DIR/pull/progression.json" "$STAGE_DIR/pull/stats.json"
+
+    cp -R "$STEAM_SAVES/CloudDir/$STEAM_ID" "$BACKUP_ROOT/pc-$TS/"
+    PC_SAVE_DIR="$STEAM_SAVES/CloudDir/$STEAM_ID"
+    cp "$STAGE_DIR/pull/progression.json" "$PC_SAVE_DIR/.progression.json.$TS.tmp"
+    cp "$STAGE_DIR/pull/stats.json" "$PC_SAVE_DIR/.stats.json.$TS.tmp"
+    mv "$PC_SAVE_DIR/.progression.json.$TS.tmp" "$PC_SAVE_DIR/progression.json"
+    mv "$PC_SAVE_DIR/.stats.json.$TS.tmp" "$PC_SAVE_DIR/stats.json"
+    cp "$PC_SAVE_DIR/progression.json" "$PC_SAVE_DIR/progression.json.bak"
+    cp "$PC_SAVE_DIR/stats.json" "$PC_SAVE_DIR/stats.json.bak"
     echo "Synced iOS -> PC. Backup saved to $BACKUP_ROOT/pc-$TS"
     ;;
 
