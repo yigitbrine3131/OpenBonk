@@ -148,4 +148,9 @@ internal sealed class IOSPerformanceOverlay : MonoBehaviour
         return texture;
     }
 }
+#else
+internal static class IOSPerformanceOverlay
+{
+    internal static void Refresh() { }
+}
 #endif
