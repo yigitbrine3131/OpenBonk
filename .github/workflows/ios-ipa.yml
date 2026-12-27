@@ -1,0 +1,128 @@
+name: Build native iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "iOS bundle identifier"
+        required: true
+        default: "com.openbonk.megabonk"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openbonk-ios-ipa
+  cancel-in-progress: false
+
+jobs:
+  build-ipa:
+    name: Unity iOS export and unsigned IPA
+    runs-on: macos-14
+    timeout-minutes: 360
+    steps:
+      - name: Check out OpenBonk
+        uses: actions/checkout@v4
+        with:
+          ref: ios-port
+
+      - name: Validate required secrets
+        env:
+          EXPORT_URL: ${{ secrets.ASSETRIPPER_EXPORT_URL }}
+          EXPORT_SHA256: ${{ secrets.ASSETRIPPER_EXPORT_SHA256 }}
+          UNITY_USERNAME: ${{ secrets.UNITY_USERNAME }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in EXPORT_URL EXPORT_SHA256 UNITY_USERNAME UNITY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository Actions secret: ${name/EXPORT_URL/ASSETRIPPER_EXPORT_URL}"
+              exit 1
+            fi
+          done
+
+      - name: Install Unity 2023.2.22f1 with iOS Build Support
+        id: unity
+        uses: RageAgainstThePixel/unity-setup@v3
+        with:
+          unity-version: "2023.2.22f1"
+          build-targets: iOS
+          architecture: x86_64
+          cache-installation: true
+
+      - name: Activate Unity Personal license
+        uses: RageAgainstThePixel/activate-unity-license@v2
+        with:
+          license: Personal
+          username: ${{ secrets.UNITY_USERNAME }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+
+      - name: Download private AssetRipper export
+        env:
+          EXPORT_URL: ${{ secrets.ASSETRIPPER_EXPORT_URL }}
+          EXPECTED_SHA256: ${{ secrets.ASSETRIPPER_EXPORT_SHA256 }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error "$EXPORT_URL" -o "$RUNNER_TEMP/assetripper-export.zip"
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/assetripper-export.zip" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/assetripper-export"
+          ditto -x -k "$RUNNER_TEMP/assetripper-export.zip" "$RUNNER_TEMP/assetripper-export"
+          PROJECT_SETTINGS="$(find "$RUNNER_TEMP/assetripper-export" -type d -name ProjectSettings -print -quit)"
+          if [ -z "$PROJECT_SETTINGS" ] || [ ! -f "$PROJECT_SETTINGS/ProjectVersion.txt" ]; then
+            echo "::error::The archive must contain a complete AssetRipper Unity project with ProjectSettings/ProjectVersion.txt."
+            exit 1
+          fi
+          echo "BASE_PROJECT=$(dirname "$PROJECT_SETTINGS")" >> "$GITHUB_ENV"
+
+      - name: Verify Unity and Xcode toolchains
+        env:
+          UNITY_EDITOR: ${{ steps.unity.outputs.unity-editor-path }}
+        run: |
+          set -euo pipefail
+          test -x "$UNITY_EDITOR"
+          "$UNITY_EDITOR" -version
+          xcodebuild -version
+          xcrun --find clang
+
+      - name: Build Unity project and export Xcode project
+        env:
+          UNITY_EDITOR: ${{ steps.unity.outputs.unity-editor-path }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+        run: |
+          set -euo pipefail
+          python3 tools/build-ios-xcode.py \
+            --base-project "$BASE_PROJECT" \
+            --unity "$UNITY_EDITOR" \
+            --output "$RUNNER_TEMP/openbonk-ios-build" \
+            --bundle-id "$BUNDLE_ID"
+          XCODE_PROJ="$RUNNER_TEMP/openbonk-ios-build/ios/OpenBonk-xcode/Unity-iPhone.xcodeproj"
+          test -d "$XCODE_PROJ"
+          echo "OPENBONK_XCODE_PROJ=$XCODE_PROJ" >> "$GITHUB_ENV"
+
+      - name: Package unsigned arm64 IPA
+        env:
+          OPENBONK_OUTPUT_IPA: ${{ runner.temp }}/OpenBonk.ipa
+        run: |
+          set -euo pipefail
+          bash tools/export-ios-ipa.sh
+          test -s "$OPENBONK_OUTPUT_IPA"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenBonk-iOS-unsigned-IPA
+          path: ${{ runner.temp }}/OpenBonk.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenBonk-iOS-build-logs
+          path: |
+            ${{ runner.temp }}/openbonk-ios-build/**/*.log
+            ${{ runner.temp }}/openbonk-ios-build/**/*.json
+          if-no-files-found: ignore
+          retention-days: 7
