@@ -1306,17 +1306,41 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 	public static IOSRunSaveData LoadSavedRun()
 	{
 #if UNITY_IOS && !UNITY_EDITOR
+		string path = SaveFilePath;
+		string backup = path + ".bak";
+		Exception primaryError = null;
 		try
 		{
-			string path = SaveFilePath;
-			if (!File.Exists(path)) return null;
-			string json = File.ReadAllText(path);
-			if (string.IsNullOrEmpty(json)) return null;
-			return JsonConvert.DeserializeObject<IOSRunSaveData>(json);
+			if (File.Exists(path))
+			{
+				string json = File.ReadAllText(path);
+				if (!string.IsNullOrEmpty(json))
+				{
+					var data = JsonConvert.DeserializeObject<IOSRunSaveData>(json);
+					if (data != null) return data;
+				}
+			}
 		}
 		catch (Exception e)
 		{
-			Debug.LogWarning("IOSRunSaveManager: failed to read saved run: " + e.Message);
+			primaryError = e;
+		}
+		try
+		{
+			if (!File.Exists(backup)) return null;
+			string backupJson = File.ReadAllText(backup);
+			if (string.IsNullOrEmpty(backupJson)) return null;
+			var recovered = JsonConvert.DeserializeObject<IOSRunSaveData>(backupJson);
+			if (recovered == null) return null;
+			Directory.CreateDirectory(Path.GetDirectoryName(path));
+			File.Copy(backup, path, true);
+			Debug.LogWarning("IOSRunSaveManager: recovered run checkpoint from backup" +
+				(primaryError != null ? ": " + primaryError.Message : " (primary was empty or invalid)"));
+			return recovered;
+		}
+		catch (Exception e)
+		{
+			Debug.LogWarning("IOSRunSaveManager: failed to read run checkpoint or backup: " + e.Message);
 			return null;
 		}
 #else
