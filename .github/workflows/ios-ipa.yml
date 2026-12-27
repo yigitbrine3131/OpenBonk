@@ -1,6 +1,9 @@
 name: Build native iOS IPA
 
 on:
+  push:
+    branches:
+      - ios-port
   workflow_dispatch:
     inputs:
       bundle_id:
