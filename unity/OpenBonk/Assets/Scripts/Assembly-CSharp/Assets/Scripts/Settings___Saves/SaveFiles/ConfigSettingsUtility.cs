@@ -33,7 +33,11 @@ namespace Assets.Scripts.Settings___Saves.SaveFiles
 		{
 			switch (settingName)
 			{
+#if UNITY_IOS && !UNITY_EDITOR
+				case "anti_aliasing": return new[] { "Off", "x2" };
+#else
 				case "anti_aliasing": return Enum.GetNames(typeof(AntiAliasing));
+#endif
 				case "bloom": return Enum.GetNames(typeof(Bloom));
 				case "controller_type": return Enum.GetNames(typeof(EControllerType));
 				case "enemy_targeting_mode": return Enum.GetNames(typeof(EEnemyTargetingMode));
