@@ -46,7 +46,8 @@ done
 "$CC" "${CFLAGS[@]}" -c "$BRIDGE_C" -o "$OBJ_DIR/megabonk_lua.o"
 
 mkdir -p "$(dirname "$OUT_LIB")"
-rm -f "$OUT_LIB"
-"$AR" rcs "$OUT_LIB" "$OBJ_DIR"/*.o
-"$RANLIB" "$OUT_LIB"
+TMP_LIB="$TMP_DIR/libmegabonk_lua.a"
+"$AR" rcs "$TMP_LIB" "$OBJ_DIR"/*.o
+"$RANLIB" "$TMP_LIB"
+mv -f "$TMP_LIB" "$OUT_LIB"
 echo "Built iOS static library: $OUT_LIB"
