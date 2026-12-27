@@ -1247,7 +1247,15 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 				}
 				catch (PlatformNotSupportedException)
 				{
-					if (File.Exists(backup)) File.Delete(backup);
+					if (Directory.Exists(backup))
+					{
+						// A blocked backup slot must not prevent the latest checkpoint from being written.
+						File.Copy(tmp, path, true);
+						File.Delete(tmp);
+					}
+					else
+				{
+						if (File.Exists(backup)) File.Delete(backup);
 					File.Move(path, backup);
 					try { File.Move(tmp, path); }
 					catch
@@ -1255,17 +1263,27 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 						if (!File.Exists(path) && File.Exists(backup)) File.Move(backup, path);
 						throw;
 					}
+					}
 				}
 				catch (IOException)
 				{
 					// Some Unity runtimes report unsupported replace semantics as IOException.
-					if (File.Exists(backup)) File.Delete(backup);
+					if (Directory.Exists(backup))
+					{
+						// A blocked backup slot must not prevent the latest checkpoint from being written.
+						File.Copy(tmp, path, true);
+						File.Delete(tmp);
+					}
+					else
+				{
+						if (File.Exists(backup)) File.Delete(backup);
 					File.Move(path, backup);
 					try { File.Move(tmp, path); }
 					catch
 					{
 						if (!File.Exists(path) && File.Exists(backup)) File.Move(backup, path);
 						throw;
+					}
 					}
 				}
 			}
