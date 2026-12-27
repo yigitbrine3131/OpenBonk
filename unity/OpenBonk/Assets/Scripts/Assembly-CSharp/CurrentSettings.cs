@@ -433,7 +433,10 @@ public class CurrentSettings : MonoBehaviour
 		// Keep MSAA within the iPhone Metal path's stable render-target range.
 		// Higher requested levels can create incompatible multisampled targets
 		// in the recovered post-processing stack (purple output on device).
-		QualitySettings.antiAliasing = i == 0 ? 0 : 2;
+		int safeLevel = i == 0 ? 0 : 1;
+		QualitySettings.antiAliasing = safeLevel == 0 ? 0 : 2;
+		if (SaveManager.Instance != null && SaveManager.Instance.config != null && SaveManager.Instance.config.cfVideoSettings != null)
+			SaveManager.Instance.config.cfVideoSettings.anti_aliasing = safeLevel;
 #else
 		QualitySettings.antiAliasing = i == 0 ? 0 : (int)Mathf.Pow(2f, i);
 #endif
