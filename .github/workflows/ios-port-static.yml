@@ -2,7 +2,7 @@ name: iOS port static checks
 
 on:
   push:
-    branches: [ios-port]
+    branches: [ios-port, feature/ios-launcher-steam-import]
   pull_request:
     branches: [ios-port]
   workflow_dispatch:
