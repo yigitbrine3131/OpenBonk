@@ -75,7 +75,15 @@ Unofficial native iOS port built on top of [martin2844/OpenBonk](https://github.
    ./tools/install-ios.sh
    ```
 
-4. **(Optional) Sync saves between your Steam/PC copy and iOS:**
+4. **(Optional) Export an unsigned IPA for SideStore/AltStore:**
+   ```bash
+   OPENBONK_XCODE_PROJ=/path/to/ios-build/ios/OpenBonk-xcode/Unity-iPhone.xcodeproj \
+   OPENBONK_OUTPUT_IPA=/path/to/output/OpenBonk.ipa \
+   ./tools/export-ios-ipa.sh
+   ```
+   The IPA is unsigned. Import it into SideStore/AltStore and sign it with your own Apple ID.
+
+5. **(Optional) Sync saves between your Steam/PC copy and iOS:**
    ```bash
    IOS_DEVICE_UDID=<UDID> \
    IOS_BUNDLE_ID=com.yourname.megabonk \
