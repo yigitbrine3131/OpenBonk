@@ -50,15 +50,8 @@ jobs:
           architecture: x86_64
           cache-installation: true
 
-      - name: Install Unity Hub for license activation
-        run: |
-          set -euo pipefail
-          brew install --cask unity-hub
-          test -d "/Applications/Unity Hub.app"
-          echo "Unity Hub installed at /Applications/Unity Hub.app"
-
-      - name: Activate Unity Personal license
-        uses: RageAgainstThePixel/activate-unity-license@v2
+      - name: Activate Unity Personal license (official Unity CLI)
+        uses: RageAgainstThePixel/activate-unity-license@v3
         with:
           license: Personal
           username: ${{ secrets.UNITY_USERNAME }}
