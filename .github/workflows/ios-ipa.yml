@@ -1,6 +1,10 @@
 name: Build native iOS IPA
 
 on:
+  push:
+    branches: [ios-port]
+    paths:
+      - '.github/workflows/ios-ipa.yml'
   workflow_dispatch:
     inputs:
       bundle_id:
@@ -13,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: openbonk-ios-ipa
+  group: openbonk-ios-ipa-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -62,7 +66,10 @@ jobs:
           EXPORT_URL: ${{ secrets.MEGABONK_ARCHIVE_URL }}
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --silent --show-error "$EXPORT_URL" -o "$RUNNER_TEMP/megabonk-game.zip"
+          python3 -m venv "$RUNNER_TEMP/gdown-venv"
+          "$RUNNER_TEMP/gdown-venv/bin/pip" install --disable-pip-version-check --no-cache-dir "gdown==5.2.0"
+          "$RUNNER_TEMP/gdown-venv/bin/gdown" --fuzzy "$EXPORT_URL" -O "$RUNNER_TEMP/megabonk-game.zip"
+          test -s "$RUNNER_TEMP/megabonk-game.zip"
           shasum -a 256 "$RUNNER_TEMP/megabonk-game.zip"
           mkdir -p "$RUNNER_TEMP/megabonk-game"
           ditto -x -k "$RUNNER_TEMP/megabonk-game.zip" "$RUNNER_TEMP/megabonk-game"
