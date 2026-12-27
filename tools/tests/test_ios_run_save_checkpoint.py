@@ -41,7 +41,7 @@ class IOSRunSaveCheckpointTests(unittest.TestCase):
             "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/IOSRunSaveManager.cs"
         ).read_text(encoding="utf-8")
 
-        self.assertIn('string[] checkpointFiles = { path, path + ".bak", path + ".tmp" };', source)
+        self.assertIn('string[] checkpointFiles = { path + ".bak", path + ".tmp", path };', source)
         self.assertIn("foreach (string checkpoint in checkpointFiles)", source)
 
     def test_invalid_primary_recovers_last_valid_backup(self):
