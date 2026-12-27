@@ -210,7 +210,8 @@ public static class NativeIOSBuild
 
 		string projectRoot = Directory.GetParent(Application.dataPath).FullName;
 		string absoluteOutput = BuildPath(projectRoot, isSimulator ? "ios/OpenBonk-xcode-sim" : "ios/OpenBonk-xcode");
-		if (Directory.Exists(absoluteOutput)) Directory.Delete(absoluteOutput, true);
+		if (Directory.Exists(absoluteOutput) && Directory.GetFileSystemEntries(absoluteOutput).Length > 0)
+			throw new IOException("Refusing to overwrite non-empty iOS Xcode output directory: " + absoluteOutput);
 		Directory.CreateDirectory(Path.GetDirectoryName(absoluteOutput));
 
 		string[] scenes = PrepareIOSScenesWithLocalization();
