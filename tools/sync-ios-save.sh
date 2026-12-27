@@ -57,7 +57,7 @@ from pathlib import Path
 import sys
 root = Path(sys.argv[1])
 required = ["LocalDir/config.json", "CloudDir/0/progression.json", "CloudDir/0/stats.json"]
-missing = [name for name in required if not any(p.name == Path(name).name for p in root.rglob("*") if p.is_file())]
+missing = [name for name in required if not any(p.is_file() for p in root.rglob(name))]
 if missing:
     raise SystemExit("Device backup is incomplete; refusing to overwrite iOS saves: " + ", ".join(missing))
 ' "$STAGE_DIR/device-backup"
