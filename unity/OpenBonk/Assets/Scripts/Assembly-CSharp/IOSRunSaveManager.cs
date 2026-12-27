@@ -1235,18 +1235,41 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 			string dir = Path.GetDirectoryName(path);
 			if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 			string tmp = path + ".tmp";
+			string backup = path + ".bak";
 			string json = JsonConvert.SerializeObject(data, Formatting.None);
 			File.WriteAllText(tmp, json);
-			try
+			if (File.Exists(path))
 			{
-				if (File.Exists(path)) File.Replace(tmp, path, null);
-				else File.Move(tmp, path);
+				try
+				{
+					// Keep the previous valid checkpoint while atomically replacing the current one.
+					File.Replace(tmp, path, backup);
+				}
+				catch (PlatformNotSupportedException)
+				{
+					if (File.Exists(backup)) File.Delete(backup);
+					File.Move(path, backup);
+					try { File.Move(tmp, path); }
+					catch
+					{
+						if (!File.Exists(path) && File.Exists(backup)) File.Move(backup, path);
+						throw;
+					}
+				}
+				catch (IOException)
+				{
+					// Some Unity runtimes report unsupported replace semantics as IOException.
+					if (File.Exists(backup)) File.Delete(backup);
+					File.Move(path, backup);
+					try { File.Move(tmp, path); }
+					catch
+					{
+						if (!File.Exists(path) && File.Exists(backup)) File.Move(backup, path);
+						throw;
+					}
+				}
 			}
-			catch
-			{
-				File.Copy(tmp, path, true);
-				if (File.Exists(tmp)) File.Delete(tmp);
-			}
+			else File.Move(tmp, path);
 			lastSaveRealtime = now;
 			Debug.Log($"IOSRunSaveManager: saved run ({reason}) char={(ECharacter)data.character} map={(EMap)data.map} stage={data.stageIndex + 1} stageT={data.stageTimer:F1}s boss={bossState} activeBosses={data.activeBosses.Count} crowdGroups={data.crowdGroups.Count} consumed={data.consumedInteractables.Count} anchors={data.layoutAnchors.Count}");
 			FlushRunLogToDisk();
