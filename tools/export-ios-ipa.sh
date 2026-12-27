@@ -60,7 +60,7 @@ PACKAGE_TYPE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$PLIST"
 [ "$PACKAGE_TYPE" = "APPL" ] || { echo "ERROR: bundle is not an iOS application (CFBundlePackageType=$PACKAGE_TYPE)." >&2; exit 1; }
 BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
 [ -n "$BUNDLE_ID" ] || { echo "ERROR: app bundle identifier is empty." >&2; exit 1; }
-lipo -verify_arch arm64 "$APP_PATH/$EXECUTABLE" >/dev/null || { echo "ERROR: app executable is not an arm64 iOS device binary." >&2; exit 1; }
+lipo "$APP_PATH/$EXECUTABLE" -verify_arch arm64 >/dev/null || { echo "ERROR: app executable is not an arm64 iOS device binary." >&2; exit 1; }
 
 mkdir "$WORK/Payload"
 ditto "$APP_PATH" "$WORK/Payload/Megabonk.app"
