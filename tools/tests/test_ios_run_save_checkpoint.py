@@ -36,6 +36,14 @@ class IOSRunSaveCheckpointTests(unittest.TestCase):
         self.assertTrue(imports, "no managed native imports found")
         self.assertEqual(imports, exports)
 
+    def test_clearing_run_removes_primary_backup_and_temporary_files(self):
+        source = Path(
+            "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/IOSRunSaveManager.cs"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn('string[] checkpointFiles = { path, path + ".bak", path + ".tmp" };', source)
+        self.assertIn("foreach (string checkpoint in checkpointFiles)", source)
+
     def test_invalid_primary_recovers_last_valid_backup(self):
         source = Path(
             "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/IOSRunSaveManager.cs"
