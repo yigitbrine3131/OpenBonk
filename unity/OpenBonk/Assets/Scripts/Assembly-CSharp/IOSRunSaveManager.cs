@@ -839,7 +839,9 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 	public static bool HasSavedRun()
 	{
 #if UNITY_IOS && !UNITY_EDITOR
-		return File.Exists(SaveFilePath);
+		string path = SaveFilePath;
+		// The primary checkpoint may be missing or corrupt while its last-good backup survives.
+		return File.Exists(path) || File.Exists(path + ".bak");
 #else
 		return false;
 #endif
