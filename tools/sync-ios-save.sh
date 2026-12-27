@@ -29,10 +29,8 @@ trap 'rm -rf "$STAGE_DIR"' EXIT
 
 case "$1" in
   pc-to-ios)
-    mkdir -p "$BACKUP_ROOT/ios-$TS" "$STAGE_DIR/LocalDir" "$STAGE_DIR/CloudDir/0"
-    xcrun devicectl device copy from --device "$DEVICE_UDID" --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" \
-      --source Documents/Saves --destination "$BACKUP_ROOT/ios-$TS" >/dev/null 2>&1 || true
-
+    mkdir -p "$BACKUP_ROOT" "$STAGE_DIR/LocalDir" "$STAGE_DIR/CloudDir/0"
+    # Prepare and validate every PC-side source before touching the device.
     python3 -c '
 import json, shutil, sys
 src, dst, sid = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -50,6 +48,20 @@ shutil.copy2(f"{dst}/LocalDir/config.json", f"{dst}/LocalDir/config.json.bak")
 for fn in ["progression.json", "progression.json.bak", "stats.json", "stats.json.bak", "controller_config.json"]:
     shutil.copy2(f"{src}/CloudDir/{sid}/{fn}", f"{dst}/CloudDir/0/{fn}")
 ' "$STEAM_SAVES" "$STAGE_DIR" "$STEAM_ID"
+
+    # Never overwrite iOS saves unless a readable device backup has been verified.
+    xcrun devicectl device copy from --device "$DEVICE_UDID" --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" \
+      --source Documents/Saves --destination "$STAGE_DIR/device-backup"
+    python3 -c '
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+required = ["LocalDir/config.json", "CloudDir/0/progression.json", "CloudDir/0/stats.json"]
+missing = [name for name in required if not any(p.name == Path(name).name for p in root.rglob("*") if p.is_file())]
+if missing:
+    raise SystemExit("Device backup is incomplete; refusing to overwrite iOS saves: " + ", ".join(missing))
+' "$STAGE_DIR/device-backup"
+    mv "$STAGE_DIR/device-backup" "$BACKUP_ROOT/ios-$TS"
 
     xcrun devicectl device copy to --device "$DEVICE_UDID" --domain-type appDataContainer --domain-identifier "$BUNDLE_ID" \
       --source "$STAGE_DIR/LocalDir" --source "$STAGE_DIR/CloudDir" --destination Documents/Saves --remove-existing-content true
