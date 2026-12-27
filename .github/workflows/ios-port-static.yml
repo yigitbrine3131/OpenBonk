@@ -1,0 +1,29 @@
+name: iOS port static checks
+
+on:
+  push:
+    branches: [ios-port]
+  pull_request:
+    branches: [ios-port]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: macos-14
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Check shell scripts
+        run: |
+          set -euo pipefail
+          for script in tools/*.sh; do
+            bash -n "$script"
+          done
+      - name: Check Python syntax
+        run: |
+          python3 -m compileall -q tools analysis
+      - name: Check patch whitespace
+        run: git diff --check
