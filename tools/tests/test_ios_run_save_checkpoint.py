@@ -25,11 +25,11 @@ class IOSRunSaveCheckpointTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
 
         imports = set(re.findall(
-            r'\\[DllImport\\("__Internal"\\)\\]\\s*private static extern \\w+\\s+(\\w+)\\s*\\(',
+            r'\[DllImport\("__Internal"\)\]\s*private static extern \w+\s+(\w+)\s*\(',
             managed,
         ))
         exports = set(re.findall(
-            r'^(?:void|int32_t|int)\\s+(OpenBonkIOSController_\\w+)\\s*\\(',
+            r'^(?:void|int32_t|int)\s+(OpenBonkIOSController_\w+)\s*\(',
             native,
             re.MULTILINE,
         ))
