@@ -25,5 +25,8 @@ jobs:
       - name: Check Python syntax
         run: |
           python3 -m compileall -q tools analysis
+      - name: Run Python unit tests
+        run: |
+          python3 -m unittest discover -s tools/tests -p 'test_*.py' -v
       - name: Check patch whitespace
         run: git diff --check
