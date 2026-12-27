@@ -15,7 +15,7 @@ In the repository, open **Settings → Secrets and variables → Actions → New
 
 Do not put game files, download URLs, Unity credentials, or license data in the repository, workflow inputs, issues, or logs. Use a private file host that provides a direct download URL; a normal HTML sharing page is not sufficient.
 
-The archive must contain the game's `Megabonk_Data` folder and executable from a legitimate installation. The workflow does not bypass Steam DRM, generate Steam credentials, or package redistributed game files.
+The workflow calculates and prints the archive's SHA-256 after downloading it. The archive must contain the game's `Megabonk_Data` folder and executable from a legitimate installation. The workflow does not bypass Steam DRM, generate Steam credentials, or package redistributed game files.
 
 ## Run
 
@@ -29,7 +29,7 @@ The IPA is unsigned. Import it into SideStore and sign it with your own Apple ID
 
 ## Troubleshooting
 
-- A missing-secret error means one of the four secrets above is not configured.
+- A missing-secret error means one of the three secrets above is not configured.
 - A checksum error means the URL is not serving the exact ZIP whose SHA-256 was entered.
 - Unity activation errors must be resolved in the Unity account/license setup; never paste account credentials into a chat or commit.
 - AssetRipper or Unity import errors appear in the **OpenBonk-iOS-build-logs** artifact when that step has produced logs.
