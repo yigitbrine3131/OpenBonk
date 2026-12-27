@@ -272,6 +272,7 @@ public class CurrentSettings : MonoBehaviour
 			case "shadow_resolution": UpdateShadowResolution((int)value); break;
 			case "texture_quality": UpdateTextureQuality((int)value); break;
 			case "anti_aliasing": UpdateAntiAliasing((int)value); break;
+			case "performance_overlay": IOSPerformanceOverlay.Refresh(); break;
 			case "soft_particles": UpdateSoftParticles((int)value); break;
 			case "warning_color": UpdateWarningColor((int)value); break;
 			case "master_volume": UpdateMixerVolume((float)value, "MasterVolume"); break;
@@ -428,7 +429,14 @@ public class CurrentSettings : MonoBehaviour
 
 	private void UpdateAntiAliasing(int i)
 	{
+#if UNITY_IOS && !UNITY_EDITOR
+		// Keep MSAA within the iPhone Metal path's stable render-target range.
+		// Higher requested levels can create incompatible multisampled targets
+		// in the recovered post-processing stack (purple output on device).
+		QualitySettings.antiAliasing = i == 0 ? 0 : 2;
+#else
 		QualitySettings.antiAliasing = i == 0 ? 0 : (int)Mathf.Pow(2f, i);
+#endif
 	}
 
 	private void UpdateSoftParticles(int b)
