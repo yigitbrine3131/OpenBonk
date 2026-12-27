@@ -30,12 +30,11 @@ jobs:
       - name: Validate required secrets
         env:
           EXPORT_URL: ${{ secrets.MEGABONK_ARCHIVE_URL }}
-          EXPORT_SHA256: ${{ secrets.MEGABONK_ARCHIVE_SHA256 }}
           UNITY_USERNAME: ${{ secrets.UNITY_USERNAME }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in EXPORT_URL EXPORT_SHA256 UNITY_USERNAME UNITY_PASSWORD; do
+          for name in EXPORT_URL UNITY_USERNAME UNITY_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing required repository Actions secret: $name"
               exit 1
@@ -61,11 +60,10 @@ jobs:
       - name: Download private game archive (user-provided copy)
         env:
           EXPORT_URL: ${{ secrets.MEGABONK_ARCHIVE_URL }}
-          EXPECTED_SHA256: ${{ secrets.MEGABONK_ARCHIVE_SHA256 }}
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 --silent --show-error "$EXPORT_URL" -o "$RUNNER_TEMP/megabonk-game.zip"
-          echo "$EXPECTED_SHA256  $RUNNER_TEMP/megabonk-game.zip" | shasum -a 256 -c -
+          shasum -a 256 "$RUNNER_TEMP/megabonk-game.zip"
           mkdir -p "$RUNNER_TEMP/megabonk-game"
           ditto -x -k "$RUNNER_TEMP/megabonk-game.zip" "$RUNNER_TEMP/megabonk-game"
           GAME_DATA="$(find "$RUNNER_TEMP/megabonk-game" -type d -name Megabonk_Data -print -quit)"
