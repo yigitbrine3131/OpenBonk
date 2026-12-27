@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           for name in EXPORT_URL EXPORT_SHA256 UNITY_USERNAME UNITY_PASSWORD; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing repository Actions secret: ${name/EXPORT_URL/MEGABONK_ARCHIVE_URL}"
+              echo "::error::Missing required repository Actions secret: $name"
               exit 1
             fi
           done
@@ -85,7 +85,7 @@ jobs:
           echo "07b9e86671855eb68ac839ce8f350cf956cc742066c3135c5433a93eff273df3  $RUNNER_TEMP/assetripper.tar.xz" | shasum -a 256 -c -
           mkdir -p "$RUNNER_TEMP/assetripper"
           tar -xJf "$RUNNER_TEMP/assetripper.tar.xz" -C "$RUNNER_TEMP/assetripper"
-          ASSETRIPPER="$(find "$RUNNER_TEMP/assetripper" -type f -name AssetRipper -perm -111 -print -quit)"
+          ASSETRIPPER="$(find "$RUNNER_TEMP/assetripper" -type f \\( -name AssetRipper -o -name AssetRipper.GUI.Web \\) -perm -111 -print -quit)"
           if [ -z "$ASSETRIPPER" ]; then
             echo "::error::AssetRipper executable was not found in the official release archive."
             find "$RUNNER_TEMP/assetripper" -maxdepth 3 -type f
@@ -96,7 +96,7 @@ jobs:
       - name: Export Unity project with AssetRipper
         run: |
           set -euo pipefail
-          "$ASSETRIPPER" --port 8765 --headless --log --logPath "$RUNNER_TEMP/assetripper.log" > "$RUNNER_TEMP/assetripper-console.log" 2>&1 &
+          "$ASSETRIPPER" --port 8765 --headless --log > "$RUNNER_TEMP/assetripper-console.log" 2>&1 &
           ASSETRIPPER_PID=$!
           trap 'kill "$ASSETRIPPER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 90); do
@@ -126,17 +126,19 @@ jobs:
 
       - name: Verify Unity and Xcode toolchains
         env:
-          UNITY_EDITOR: ${{ steps.unity.outputs.unity-editor-path }}
+          UNITY_EDITOR_PATH: ${{ steps.unity.outputs.unity-editor-path }}
         run: |
           set -euo pipefail
+          UNITY_EDITOR="$UNITY_EDITOR_PATH"
+          if [ -d "$UNITY_EDITOR" ] && [ -x "$UNITY_EDITOR/Contents/MacOS/Unity" ]; then UNITY_EDITOR="$UNITY_EDITOR/Contents/MacOS/Unity"; fi
           test -x "$UNITY_EDITOR"
+          echo "UNITY_EDITOR=$UNITY_EDITOR" >> "$GITHUB_ENV"
           "$UNITY_EDITOR" -version
           xcodebuild -version
           xcrun --find clang
 
       - name: Build Unity project and export Xcode project
         env:
-          UNITY_EDITOR: ${{ steps.unity.outputs.unity-editor-path }}
           BUNDLE_ID: ${{ inputs.bundle_id }}
         run: |
           set -euo pipefail
