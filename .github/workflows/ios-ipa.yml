@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ios-port
+      - feature/ios-launcher-steam-import
   workflow_dispatch:
     inputs:
       bundle_id:
@@ -26,7 +27,7 @@ jobs:
       - name: Check out OpenBonk
         uses: actions/checkout@v4
         with:
-          ref: ios-port
+          ref: ${{ github.ref }}
 
       - name: Runner diagnostics
         run: |
