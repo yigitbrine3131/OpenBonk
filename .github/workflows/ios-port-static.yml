@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   static-checks:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
