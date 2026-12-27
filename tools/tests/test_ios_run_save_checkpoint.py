@@ -14,6 +14,28 @@ class IOSRunSaveCheckpointTests(unittest.TestCase):
         self.assertIn("File.Move(path, backup);", source)
         self.assertIn("File.Move(backup, path);", source)
 
+    def test_managed_controller_imports_match_native_exports(self):
+        import re
+
+        managed = Path(
+            "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/IOSControllerBridge.cs"
+        ).read_text(encoding="utf-8")
+        native = Path(
+            "unity/OpenBonk/Assets/Plugins/iOS/OpenBonkIOSController.mm"
+        ).read_text(encoding="utf-8")
+
+        imports = set(re.findall(
+            r'\\[DllImport\\("__Internal"\\)\\]\\s*private static extern \\w+\\s+(\\w+)\\s*\\(',
+            managed,
+        ))
+        exports = set(re.findall(
+            r'^(?:void|int32_t|int)\\s+(OpenBonkIOSController_\\w+)\\s*\\(',
+            native,
+            re.MULTILINE,
+        ))
+        self.assertTrue(imports, "no managed native imports found")
+        self.assertEqual(imports, exports)
+
     def test_invalid_primary_recovers_last_valid_backup(self):
         source = Path(
             "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/IOSRunSaveManager.cs"
