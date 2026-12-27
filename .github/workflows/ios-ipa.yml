@@ -53,7 +53,7 @@ jobs:
       - name: Activate Unity Personal license (official Unity CLI)
         uses: RageAgainstThePixel/activate-unity-license@v3
         with:
-          license: Personal
+          license: personal
           username: ${{ secrets.UNITY_USERNAME }}
           password: ${{ secrets.UNITY_PASSWORD }}
 
