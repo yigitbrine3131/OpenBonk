@@ -24,6 +24,8 @@ EOF
 [ -d "$XCODE_PROJ" ] || { echo "ERROR: Xcode project not found: $XCODE_PROJ" >&2; exit 1; }
 command -v xcodebuild >/dev/null 2>&1 || { echo "ERROR: xcodebuild is required (macOS + Xcode)." >&2; exit 1; }
 command -v zip >/dev/null 2>&1 || { echo "ERROR: zip is required." >&2; exit 1; }
+command -v unzip >/dev/null 2>&1 || { echo "ERROR: unzip is required." >&2; exit 1; }
+command -v lipo >/dev/null 2>&1 || { echo "ERROR: lipo is required (Xcode command line tools)." >&2; exit 1; }
 
 XCODE_PROJ="$(cd "$(dirname "$XCODE_PROJ")" && pwd)/$(basename "$XCODE_PROJ")"
 OUTPUT="$(mkdir -p "$(dirname "$OUTPUT")" && cd "$(dirname "$OUTPUT")" && pwd)/$(basename "$OUTPUT")"
@@ -54,7 +56,11 @@ PLIST="$APP_PATH/Info.plist"
 [ -f "$PLIST" ] || { echo "ERROR: Info.plist missing from app bundle." >&2; exit 1; }
 EXECUTABLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$PLIST")"
 [ -n "$EXECUTABLE" ] && [ -f "$APP_PATH/$EXECUTABLE" ] || { echo "ERROR: app executable missing." >&2; exit 1; }
-/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST" >/dev/null
+PACKAGE_TYPE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$PLIST")"
+[ "$PACKAGE_TYPE" = "APPL" ] || { echo "ERROR: bundle is not an iOS application (CFBundlePackageType=$PACKAGE_TYPE)." >&2; exit 1; }
+BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
+[ -n "$BUNDLE_ID" ] || { echo "ERROR: app bundle identifier is empty." >&2; exit 1; }
+lipo -verify_arch arm64 "$APP_PATH/$EXECUTABLE" >/dev/null || { echo "ERROR: app executable is not an arm64 iOS device binary." >&2; exit 1; }
 
 mkdir "$WORK/Payload"
 ditto "$APP_PATH" "$WORK/Payload/Megabonk.app"
