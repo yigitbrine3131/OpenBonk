@@ -853,7 +853,7 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 		try
 		{
 			string path = SaveFilePath;
-			string[] checkpointFiles = { path, path + ".bak", path + ".tmp" };
+			string[] checkpointFiles = { path + ".bak", path + ".tmp", path };
 			foreach (string checkpoint in checkpointFiles)
 				if (File.Exists(checkpoint)) File.Delete(checkpoint);
 		}
