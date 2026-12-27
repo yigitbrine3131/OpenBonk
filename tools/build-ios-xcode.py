@@ -184,7 +184,7 @@ def main():
 
     print('=== 19. Localization & iOS Addressables ===', flush=True)
     loc_root = out / 'localization'
-    loc_root.mkdir(mode=0o700)
+    loc_root.mkdir(mode=0o700, exist_ok=True)
     loc_env = {'OPENBONK_BUILD_ROOT': str(loc_root)}
     run_unity_method(editor, project, 'LocalizationBundleExport.ExportWindowsLocalizationBundles', loc_root / 'loc-export.log', loc_env)
     run_unity_method(editor, project, 'RebuildAndroidLocalization.BuildIOS', loc_root / 'loc-rebuild-1.log', loc_env)
