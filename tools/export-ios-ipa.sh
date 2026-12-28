@@ -48,10 +48,16 @@ xcodebuild \
   -destination "generic/platform=iOS" \
   -derivedDataPath "$DERIVED" \
   CODE_SIGNING_ALLOWED=NO \
-  build
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY="" \
+  DEVELOPMENT_TEAM="" \
+  build 2>&1 | tee "$DERIVED/xcodebuild.log"
 
 APP_PATH="$DERIVED/Build/Products/Release-iphoneos/Megabonk.app"
-[ -d "$APP_PATH" ] || { echo "ERROR: expected app bundle not found: $APP_PATH" >&2; exit 1; }
+if [ ! -d "$APP_PATH" ]; then
+  APP_PATH="$(find "$DERIVED/Build/Products/Release-iphoneos" -maxdepth 1 -type d -name '*.app' -print -quit || true)"
+fi
+[ -n "$APP_PATH" ] && [ -d "$APP_PATH" ] || { echo "ERROR: expected app bundle not found under $DERIVED/Build/Products/Release-iphoneos" >&2; exit 1; }
 PLIST="$APP_PATH/Info.plist"
 [ -f "$PLIST" ] || { echo "ERROR: Info.plist missing from app bundle." >&2; exit 1; }
 EXECUTABLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$PLIST")"
@@ -63,7 +69,7 @@ BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
 lipo "$APP_PATH/$EXECUTABLE" -verify_arch arm64 >/dev/null || { echo "ERROR: app executable is not an arm64 iOS device binary." >&2; exit 1; }
 
 mkdir "$WORK/Payload"
-ditto "$APP_PATH" "$WORK/Payload/Megabonk.app"
+ditto "$APP_PATH" "$WORK/Payload/$(basename "$APP_PATH")"
 (
   cd "$WORK"
   zip -qry "$WORK/OpenBonk.ipa" Payload
