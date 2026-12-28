@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# Never cancel an in-progress native iOS build just because a newer commit arrives.
+# Keep one build active and queue the next one for this branch.
+concurrency:
+  group: openbonk-ios-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-ipa:
     name: Unity iOS export and unsigned IPA
