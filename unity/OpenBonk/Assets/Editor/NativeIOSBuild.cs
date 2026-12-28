@@ -52,6 +52,7 @@ public static class NativeIOSBuild
 		foreach (string pluginPath in new[]
 		{
 			"Assets/Plugins/iOS/OpenBonkIOSController.mm",
+			"Assets/Plugins/iOS/OpenBonkZipPicker.mm",
 			"Assets/Plugins/iOS/libmegabonk_lua.a"
 		})
 		{
@@ -466,6 +467,7 @@ public static class NativeIOSBuild
 
 		pbx.AddFrameworkToProject(frameworkTarget, "GameController.framework", false);
 		pbx.AddFrameworkToProject(frameworkTarget, "CoreHaptics.framework", true);
+		pbx.AddFrameworkToProject(frameworkTarget, "UniformTypeIdentifiers.framework", false);
 		pbx.AddFrameworkToProject(mainTarget, "GameController.framework", false);
 
 		pbx.SetBuildProperty(mainTarget, "ENABLE_BITCODE", "NO");
