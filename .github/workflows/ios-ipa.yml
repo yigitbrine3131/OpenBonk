@@ -24,9 +24,8 @@ concurrency:
 jobs:
   build-ipa:
     name: Unity iOS export and unsigned IPA
-    # Use the Intel macOS pool instead of the repeatedly unassigned ARM64 pool.
-    # Unity Editor x86_64 can still produce an arm64 iOS device build.
-    runs-on: macos-15-intel
+    # Switch to Apple Silicon macOS runner (macos-15) for faster builds and better availability.
+    runs-on: macos-15
     timeout-minutes: 360
     steps:
       - name: Check out OpenBonk
