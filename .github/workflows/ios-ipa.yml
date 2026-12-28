@@ -19,13 +19,13 @@ permissions:
 # Keep one build active and queue the next one for this branch.
 concurrency:
   group: openbonk-ios-ipa-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-ipa:
     name: Unity iOS export and unsigned IPA
-    # Switch to Apple Silicon macOS runner (macos-15) for faster builds and better availability.
-    runs-on: macos-15
+    # Use macos-latest for the largest available macOS runner pool.
+    runs-on: macos-latest
     timeout-minutes: 360
     steps:
       - name: Check out OpenBonk
