@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - ios-port
-      - feature/ios-launcher-steam-import
   workflow_dispatch:
     inputs:
       bundle_id:
