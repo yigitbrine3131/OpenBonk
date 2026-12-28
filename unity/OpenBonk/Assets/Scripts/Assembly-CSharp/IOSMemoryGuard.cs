@@ -58,6 +58,18 @@ internal sealed class IOSMemoryGuard : MonoBehaviour
     {
         LogMemorySnapshot("ios-low-memory-warning");
         if (cleanupInProgress) return;
+
+        // Preserve an active run before iOS has to reclaim memory aggressively.
+        try
+        {
+            bool saved = IOSRunSaveManager.TrySaveCurrentRun("iOSLowMemoryWarning");
+            Debug.Log("OpenBonkIOSMemory low-memory checkpoint saved=" + saved);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("OpenBonkIOSMemory checkpoint failed: " + exception.Message);
+        }
+
         StartCoroutine(ReleaseUnusedAssets());
     }
 
