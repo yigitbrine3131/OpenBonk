@@ -6,6 +6,10 @@ on:
       - ios-port
     paths:
       - ".github/workflows/ios-ipa-recovery.yml"
+      - "unity/OpenBonk/Assets/**"
+      - "unity/OpenBonk/ProjectSettings/**"
+      - "tools/**"
+      - "analysis/**"
   workflow_dispatch:
     inputs:
       bundle_id:
