@@ -68,7 +68,7 @@ public sealed class OpenBonkLauncher : MonoBehaviour
     private void LoadPreferences()
     {
         targetFps = PlayerPrefs.GetInt(PrefTargetFps, 60);
-        if (targetFps != 30 && targetFps != 60 && targetFps != 120) targetFps = 60;
+        if (targetFps != 30 && targetFps != 60) targetFps = 60;
         qualityTier = Mathf.Clamp(PlayerPrefs.GetInt(PrefQualityTier, 1), 0, 2);
         touchPreset = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchPreset, 0), 0, 2);
         touchScale = Mathf.Clamp(PlayerPrefs.GetFloat(PrefTouchScale, 1.0f), 0.75f, 1.35f);
@@ -176,7 +176,7 @@ public sealed class OpenBonkLauncher : MonoBehaviour
 
         AddButton(card.transform, "30 FPS (Pil Tasarrufu)", new Vector2(0.05f, 0.52f), new Vector2(0.34f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTargetFps(30));
         AddButton(card.transform, "60 FPS (Önerilen)", new Vector2(0.36f, 0.52f), new Vector2(0.64f, 0.68f), new Color(0.90f, 0.36f, 0.12f, 1f), () => SetTargetFps(60));
-        AddButton(card.transform, "120 FPS (ProMotion)", new Vector2(0.66f, 0.52f), new Vector2(0.95f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTargetFps(120));
+        AddButton(card.transform, "60 FPS (iPhone 12)", new Vector2(0.66f, 0.52f), new Vector2(0.95f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTargetFps(60));
 
         qualityLabel = MakeText(card.transform, "Grafik Kalitesi: " + QualityTierName(qualityTier), 15, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
         Place(qualityLabel.rectTransform, new Vector2(0.05f, 0.31f), new Vector2(0.95f, 0.47f));
@@ -196,14 +196,14 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         var card = MakePanel(panel.transform, "ControlsCard", new Color(0.06f, 0.095f, 0.13f, 1f));
         Place(card.rectTransform, new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.90f));
 
-        touchPresetLabel = MakeText(card.transform, "Dokunmatik Düzen: " + TouchPresetName(touchPreset), 15, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
+        touchPresetLabel = MakeText(card.transform, "Düzen Tercihi: " + TouchPresetName(touchPreset), 15, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
         Place(touchPresetLabel.rectTransform, new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.88f));
 
         AddButton(card.transform, "VARSAYILAN", new Vector2(0.05f, 0.52f), new Vector2(0.34f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTouchPreset(0));
         AddButton(card.transform, "GENİŞ", new Vector2(0.36f, 0.52f), new Vector2(0.64f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTouchPreset(1));
         AddButton(card.transform, "KOMPAKT", new Vector2(0.66f, 0.52f), new Vector2(0.95f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTouchPreset(2));
 
-        touchScaleLabel = MakeText(card.transform, "Buton Ölçeği: " + Mathf.RoundToInt(touchScale * 100f) + "%", 15, FontStyle.Bold, Color.white);
+        touchScaleLabel = MakeText(card.transform, "Ölçek Tercihi: " + Mathf.RoundToInt(touchScale * 100f) + "%", 15, FontStyle.Bold, Color.white);
         Place(touchScaleLabel.rectTransform, new Vector2(0.05f, 0.31f), new Vector2(0.95f, 0.47f));
 
         AddButton(card.transform, "KÜÇÜLT (-10%)", new Vector2(0.10f, 0.11f), new Vector2(0.46f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => AdjustTouchScale(-0.10f));
@@ -266,14 +266,14 @@ public sealed class OpenBonkLauncher : MonoBehaviour
     {
         touchPreset = Mathf.Clamp(preset, 0, 2);
         SavePreferences();
-        if (touchPresetLabel != null) touchPresetLabel.text = "Dokunmatik Düzen: " + TouchPresetName(touchPreset);
+        if (touchPresetLabel != null) touchPresetLabel.text = "Düzen Tercihi: " + TouchPresetName(touchPreset);
     }
 
     private void AdjustTouchScale(float delta)
     {
         touchScale = Mathf.Clamp(touchScale + delta, 0.75f, 1.35f);
         SavePreferences();
-        if (touchScaleLabel != null) touchScaleLabel.text = "Buton Ölçeği: " + Mathf.RoundToInt(touchScale * 100f) + "%";
+        if (touchScaleLabel != null) touchScaleLabel.text = "Ölçek Tercihi: " + Mathf.RoundToInt(touchScale * 100f) + "%";
     }
 
     private static string QualityTierName(int tier)
