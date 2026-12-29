@@ -33,7 +33,9 @@ jobs:
       - name: Check out OpenBonk
         uses: actions/checkout@v4
         with:
-          ref: ios-port
+          # Build the ref that triggered the run so branch/PR verification uses the
+          # same commit. For ios-port pushes this still resolves to ios-port.
+          ref: ${{ github.ref }}
 
       - name: Runner diagnostics
         run: |
@@ -169,11 +171,18 @@ jobs:
           BUNDLE_ID: ${{ inputs.bundle_id || 'com.openbonk.megabonk' }}
         run: |
           set -euo pipefail
+          set +e
           python3 tools/build-ios-xcode.py \
             --base-project "$BASE_PROJECT" \
             --unity "$UNITY_EDITOR" \
             --output "$RUNNER_TEMP/openbonk-ios-build" \
-            --bundle-id "$BUNDLE_ID"
+            --bundle-id "$BUNDLE_ID" 2>&1 | tee "$RUNNER_TEMP/ios-build-step.log"
+          STATUS="${PIPESTATUS[0]}"
+          set -e
+          if [ "$STATUS" -ne 0 ]; then
+            echo "::error::build-ios-xcode.py exited with $STATUS; see ios-build-step.log"
+            exit "$STATUS"
+          fi
           XCODE_PROJ="$RUNNER_TEMP/openbonk-ios-build/ios/OpenBonk-xcode/Unity-iPhone.xcodeproj"
           test -d "$XCODE_PROJ"
           echo "OPENBONK_XCODE_PROJ=$XCODE_PROJ" >> "$GITHUB_ENV"
@@ -239,6 +248,21 @@ jobs:
           path: ${{ runner.temp }}/OpenBonk.ipa
           if-no-files-found: error
           retention-days: 7
+
+      - name: Surface failure diagnostics
+        if: failure()
+        run: |
+          set -euo pipefail
+          for log in "$RUNNER_TEMP"/ios-build-step.log "$RUNNER_TEMP"/assetripper-console.log "$RUNNER_TEMP"/openbonk-ios-build/*.log; do
+            [ -f "$log" ] || continue
+            echo "::group::${log##*/} (tail)"
+            tail -n 25 "$log" || true
+            echo "::endgroup::"
+            grep -iE "error CS[0-9]+|error:|exception|failed|fatal|duplicate guid|Exiting batchmode" "$log" \
+              | head -n 3 | while IFS= read -r line; do
+                echo "::error::${log##*/}: $line"
+              done || true
+          done
 
       - name: Upload build diagnostics
         if: always()
