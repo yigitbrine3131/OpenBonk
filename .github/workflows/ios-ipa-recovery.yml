@@ -1,15 +1,6 @@
 name: Build native iOS IPA (Intel macOS recovery)
 
 on:
-  push:
-    branches:
-      - ios-port
-    paths:
-      - ".github/workflows/ios-ipa-recovery.yml"
-      - "unity/OpenBonk/Assets/**"
-      - "unity/OpenBonk/ProjectSettings/**"
-      - "tools/**"
-      - "analysis/**"
   workflow_dispatch:
     inputs:
       bundle_id:
@@ -24,7 +15,7 @@ permissions:
 # Never cancel an in-progress native iOS build just because a newer commit arrives.
 # Keep one build active and queue the next one for this branch.
 concurrency:
-  group: openbonk-ios-ipa-recovery-${{ github.ref }}
+  group: openbonk-ios-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
