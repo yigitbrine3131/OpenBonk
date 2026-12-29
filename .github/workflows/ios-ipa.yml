@@ -6,7 +6,6 @@ on:
       - ios-port
     paths:
       - ".github/workflows/ios-ipa.yml"
-      - ".github/workflows/ios-port-static.yml"
       - "unity/OpenBonk/Assets/**"
       - "unity/OpenBonk/ProjectSettings/**"
       - "tools/**"
@@ -22,8 +21,9 @@ on:
 permissions:
   contents: read
 
-# Shared concurrency group with manual recovery. New pending builds replace obsolete pending builds,
-# while a running build is allowed to finish.
+# Serialize native IPA builds on this branch. Static-check workflow edits must not trigger
+# another expensive Unity/macOS build; only IPA workflow, Unity source, project settings,
+# build tooling, or analysis changes should request the macOS runner.
 concurrency:
   group: openbonk-ios-build-${{ github.ref }}
   cancel-in-progress: false
