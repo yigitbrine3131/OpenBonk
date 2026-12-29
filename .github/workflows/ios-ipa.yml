@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - ios-port
+    paths:
+      - ".github/workflows/ios-ipa.yml"
+      - ".github/workflows/ios-port-static.yml"
+      - "unity/OpenBonk/Assets/**"
+      - "unity/OpenBonk/ProjectSettings/**"
+      - "tools/**"
+      - "analysis/**"
   workflow_dispatch:
     inputs:
       bundle_id:
@@ -15,17 +22,37 @@ on:
 permissions:
   contents: read
 
-# Never cancel an in-progress native iOS build just because a newer commit arrives.
-# Keep one build active and queue the next one for this branch.
+# Shared concurrency group with manual recovery. New pending builds replace obsolete pending builds,
+# while a running build is allowed to finish.
 concurrency:
-  group: openbonk-ios-ipa-${{ github.ref }}
-  cancel-in-progress: true
+  group: openbonk-ios-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  preflight:
+    name: Fast Linux preflight (before requesting macOS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out OpenBonk
+        uses: actions/checkout@v4
+      - name: Validate required build inputs
+        run: |
+          set -euo pipefail
+          test -f tools/build-ios-xcode.py
+          test -f tools/export-ios-ipa.sh
+          test -f tools/build-ios-lua.sh
+          test -f tools/assemble-unity-workspace.py
+          test -f tools/prepare-managed-plugins.py
+          test -f unity/OpenBonk/ProjectSettings/ProjectVersion.txt
+          for script in tools/*.sh; do bash -n "$script"; done
+          python3 -m compileall -q tools analysis
+          echo "Linux preflight passed; no macOS runner was requested before this point."
+
   build-ipa:
     name: Unity iOS export and unsigned IPA
-    # Use macos-latest for the largest available macOS runner pool.
-    runs-on: macos-latest
+    needs: preflight
+    runs-on: macos-15-intel
     timeout-minutes: 360
     steps:
       - name: Check out OpenBonk
@@ -38,6 +65,7 @@ jobs:
           set -euo pipefail
           echo "Runner: $RUNNER_NAME"
           echo "Architecture: $(uname -m)"
+          test "$(uname -m)" = "x86_64"
           sw_vers
           xcodebuild -version
           xcode-select -p
@@ -94,12 +122,20 @@ jobs:
           GAME_DIR="$(dirname "$GAME_DATA")"
           echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
 
+      - name: Restore AssetRipper 2.1.0 download cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/assetripper.tar.xz
+          key: assetripper-2.1.0-macos-x64-${{ runner.os }}
+
       - name: Install AssetRipper 2.1.0 (macOS x86_64)
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --silent --show-error \
-            https://github.com/AssetRipper/AssetRipper/releases/download/2.1.0/AssetRipper_mac_x64.tar.xz \
-            -o "$RUNNER_TEMP/assetripper.tar.xz"
+          if [ ! -s "$RUNNER_TEMP/assetripper.tar.xz" ]; then
+            curl --fail --location --retry 3 --silent --show-error \
+              https://github.com/AssetRipper/AssetRipper/releases/download/2.1.0/AssetRipper_mac_x64.tar.xz \
+              -o "$RUNNER_TEMP/assetripper.tar.xz"
+          fi
           echo "07b9e86671855eb68ac839ce8f350cf956cc742066c3135c5433a93eff273df3  $RUNNER_TEMP/assetripper.tar.xz" | shasum -a 256 -c -
           mkdir -p "$RUNNER_TEMP/assetripper"
           tar -xJf "$RUNNER_TEMP/assetripper.tar.xz" -C "$RUNNER_TEMP/assetripper"
