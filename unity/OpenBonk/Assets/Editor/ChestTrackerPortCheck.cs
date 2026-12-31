@@ -64,6 +64,26 @@ public static class ChestTrackerPortCheck
             Check(!OpenBonkEnemyHpPolicy.Enabled, "settings off disables enemy HP bars");
             UnityEngine.Object.DestroyImmediate(settingsObject);
 
+            var minimapSetting = typeof(CFVisualsSettings).GetField("openbonk_minimap_markers");
+            Check(minimapSetting != null && (int)minimapSetting.GetValue(new CFVisualsSettings()) == 0, "minimap markers default off");
+            Check(ConfigSettingsUtility.GetSettingType(minimapSetting) == SettingType.Enum, "minimap markers use native on/off setting control");
+            Check(ConfigSettingsUtility.SettingNameToReadable("openbonk_minimap_markers", new CFVisualsSettings()) == "Minimap markers", "minimap markers have readable settings label");
+            var markerTarget = new GameObject("minimap marker test target");
+            OpenBonkMinimapMarkers.SetEnabled(false);
+            OpenBonkMinimapMarkers.Register(markerTarget.transform, Color.yellow);
+            Check(OpenBonkMinimapMarkers.RegisteredTargetCount > 0, "minimap marker target registration");
+            settingsObject = new GameObject("minimap markers settings fixture");
+            settingsObject.SetActive(false);
+            currentSettings = settingsObject.AddComponent<CurrentSettings>();
+            applySetting = typeof(CurrentSettings).GetMethod("OnSettingUpdated", BindingFlags.Instance | BindingFlags.NonPublic);
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_minimap_markers", 0, 1 });
+            Check(OpenBonkMinimapMarkers.Enabled, "settings on enables minimap markers");
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_minimap_markers", 1, 0 });
+            Check(!OpenBonkMinimapMarkers.Enabled, "settings off disables minimap markers");
+            OpenBonkMinimapMarkers.Unregister(markerTarget.transform);
+            UnityEngine.Object.DestroyImmediate(markerTarget);
+            UnityEngine.Object.DestroyImmediate(settingsObject);
+
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", false);
             Check(!OpenBonkChestTracker.Enabled && !OpenBonkItemGrantPolicy.Enabled, "false result enables nothing");
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", true);
