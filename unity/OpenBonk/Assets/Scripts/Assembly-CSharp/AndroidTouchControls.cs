@@ -195,7 +195,7 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         label.raycastTarget = false;
         var buttonImage = rect.GetComponent<Image>();
         buttonImage.color = new Color(.24f, .15f, .09f, .76f);
-        var bronzeEdge = rect.gameObject.AddComponent<Outline>();
+        var bronzeEdge = rect.gameObject.AddComponent<UnityEngine.UI.Outline>();
         bronzeEdge.effectColor = new Color(.82f, .52f, .24f, .88f);
         bronzeEdge.effectDistance = new Vector2(2f, -2f);
         bronzeEdge.useGraphicAlpha = true;
