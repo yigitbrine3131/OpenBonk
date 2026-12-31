@@ -17,6 +17,11 @@ on:
         required: true
         default: "com.openbonk.megabonk"
         type: string
+      source_ref:
+        description: "Git branch, tag, or commit to build (defaults to the selected workflow ref)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -58,7 +63,7 @@ jobs:
       - name: Check out OpenBonk
         uses: actions/checkout@v4
         with:
-          ref: ios-port
+          ref: ${{ inputs.source_ref || github.ref }}
 
       - name: Runner diagnostics
         run: |
