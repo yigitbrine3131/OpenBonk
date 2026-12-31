@@ -14,8 +14,9 @@ class IOSGraphicsShadowPolicyTests(unittest.TestCase):
 
     def test_shadow_quality_changes_apply_ios_directional_light_compatibility(self):
         source = (ROOT / "CurrentSettings.cs").read_text(encoding="utf-8")
-        ios_block = source.split("#if UNITY_IOS && !UNITY_EDITOR", 1)[1].split("#else", 1)[0]
-        self.assertIn("IOSShadowCompatibility.Apply();", ios_block)
+        method = source.split("private void UpdateShadowQuality(int i)", 1)[1].split("private void UpdateShadowResolution", 1)[0]
+        self.assertIn("#if UNITY_IOS && !UNITY_EDITOR", method)
+        self.assertIn("IOSShadowCompatibility.Apply();", method)
 
     def test_runtime_policy_respects_user_shadow_disable_and_gpu_support(self):
         source = (ROOT / "IOSShadowCompatibility.cs").read_text(encoding="utf-8")
