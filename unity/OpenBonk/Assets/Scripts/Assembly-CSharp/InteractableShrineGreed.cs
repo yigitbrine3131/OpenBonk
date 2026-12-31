@@ -22,6 +22,16 @@ public class InteractableShrineGreed : BaseInteractable
 
 	public static string debugName = "Greed Shrines";
 
+	private void OnEnable()
+	{
+		OpenBonkMinimapMarkers.Register(transform, new Color(1f, 0.78f, 0.22f, 1f));
+	}
+
+	private void OnDisable()
+	{
+		OpenBonkMinimapMarkers.Unregister(transform);
+	}
+
 	public override bool Interact()
 	{
 		if (done) return false;
