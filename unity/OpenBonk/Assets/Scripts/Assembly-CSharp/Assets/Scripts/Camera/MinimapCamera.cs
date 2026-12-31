@@ -257,6 +257,7 @@ namespace Assets.Scripts.Camera
 
 		public void AddArrow(Transform target, Color color)
 		{
+			if (target == null || arrowPrefab == null) return;
 			if (arrowDict.TryGetValue(target, out var existing))
 			{
 				existing.Set(target, color);
