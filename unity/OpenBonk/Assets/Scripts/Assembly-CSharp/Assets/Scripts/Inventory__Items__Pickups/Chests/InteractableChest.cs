@@ -36,6 +36,7 @@ namespace Assets.Scripts.Inventory__Items__Pickups.Chests
 		private void OnEnable()
 		{
 			OpenBonkChestTracker.Register(GetInstanceID());
+			OpenBonkMinimapMarkers.Register(transform, new Color(1f, 0.72f, 0.18f, 1f));
 		}
 
 		private void Awake()
@@ -148,6 +149,7 @@ namespace Assets.Scripts.Inventory__Items__Pickups.Chests
 
 		private void OnDisable()
 		{
+			OpenBonkMinimapMarkers.Unregister(transform);
 			OpenBonkChestTracker.Disabled(GetInstanceID());
 			if (ShowInDebug() && !opening) A_DebugDisable?.Invoke(GetDebugName());
 		}

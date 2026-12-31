@@ -274,6 +274,10 @@ public class CurrentSettings : MonoBehaviour
 			case "anti_aliasing": UpdateAntiAliasing((int)value); break;
 			case "soft_particles": UpdateSoftParticles((int)value); break;
 			case "warning_color": UpdateWarningColor((int)value); break;
+			case "openbonk_chest_tracker": OpenBonkChestTracker.SetEnabled((int)value != 0); break;
+			case "openbonk_performance_overlay": IOSPerformanceHud.SetEnabled((int)value != 0); break;
+			case "openbonk_enemy_hp_bars": OpenBonkEnemyHpPolicy.SetEnabled((int)value != 0); break;
+			case "openbonk_minimap_markers": OpenBonkMinimapMarkers.SetEnabled((int)value != 0); break;
 			case "master_volume": UpdateMixerVolume((float)value, "MasterVolume"); break;
 			case "music": UpdateMixerVolume((float)value, "MusicVolume"); break;
 			case "game_sfx": UpdateMixerVolume((float)value, "GameSfxVolume"); break;
@@ -406,6 +410,7 @@ public class CurrentSettings : MonoBehaviour
 		QualitySettings.shadows = (UnityEngine.ShadowQuality)i;
 #if UNITY_IOS && !UNITY_EDITOR
 		QualitySettings.shadowCascades = Mathf.Min(i * 2, 2);
+		IOSShadowCompatibility.Apply();
 #else
 		QualitySettings.shadowCascades = i * 2;
 #endif
@@ -428,7 +433,11 @@ public class CurrentSettings : MonoBehaviour
 
 	private void UpdateAntiAliasing(int i)
 	{
+#if UNITY_IOS && !UNITY_EDITOR
+		IOSAntiAliasingCompatibility.Apply(i);
+#else
 		QualitySettings.antiAliasing = i == 0 ? 0 : (int)Mathf.Pow(2f, i);
+#endif
 	}
 
 	private void UpdateSoftParticles(int b)

@@ -42,6 +42,13 @@ public class DamageNumbersPlayRunner : MonoBehaviour
             Require(pool.damageNumbersPool.CountAll == 1 && popup.transform.position == new Vector3(1, 2, 3), "spawn and parent placement");
         }
         catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); yield break; }
+        yield return new WaitForSecondsRealtime(.65f);
+        try
+        {
+            Require(popup.gameObject.activeSelf && popup.damageText.color.a > 0f && popup.damageText.color.a < 1f,
+                "damage popup fades smoothly before pool return");
+        }
+        catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); yield break; }
         float timeout = Time.realtimeSinceStartup + 4f;
         while (popup.gameObject.activeSelf && Time.realtimeSinceStartup < timeout) yield return null;
         try

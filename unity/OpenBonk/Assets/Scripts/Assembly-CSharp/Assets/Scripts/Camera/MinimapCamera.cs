@@ -73,6 +73,7 @@ namespace Assets.Scripts.Camera
 		{
 			if (arrowPrefab != null && arrowPrefab.localScale.x > 0.01f) baseArrowScale = arrowPrefab.localScale.x;
 			OpenBonkMinimapPolicy.Apply(minimapCamera);
+			OpenBonkMinimapMarkers.Attach(this);
 			TryFindBossSpawner();
 			nextBossFindTime = Time.time + 1f;
 			InteractableBossSpawner.A_BossSpawned += OnBossSpawnerInteract;
@@ -96,6 +97,7 @@ namespace Assets.Scripts.Camera
 			InteractableBossSpawner.A_BossStateRestored -= OnBossSpawnerCompleted;
 			Enemy.A_TargetOfInterestSpawn -= OnEnemySpawn;
 			Enemy.A_EnemyReleasedFromPool -= OnEnemyDied;
+			OpenBonkMinimapMarkers.Detach(this);
 		}
 
 		private void OnEnemySpawn(Enemy enemy)
@@ -255,6 +257,7 @@ namespace Assets.Scripts.Camera
 
 		public void AddArrow(Transform target, Color color)
 		{
+			if (target == null || arrowPrefab == null) return;
 			if (arrowDict.TryGetValue(target, out var existing))
 			{
 				existing.Set(target, color);

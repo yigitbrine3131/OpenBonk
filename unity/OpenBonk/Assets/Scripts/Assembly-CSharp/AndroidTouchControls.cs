@@ -170,10 +170,14 @@ internal sealed class AndroidTouchControls : MonoBehaviour
     private void CreateStick(RectTransform parent, string name, Vector2 position, bool rightAnchor)
     {
         var baseRect = CreateImage(parent, name, position, 245, rightAnchor, false);
-        baseRect.GetComponent<Image>().color = new Color(.08f, .12f, .14f, .46f);
+        baseRect.GetComponent<Image>().color = new Color(.20f, .12f, .07f, .58f);
+        var baseOutline = baseRect.gameObject.AddComponent<Outline>();
+        baseOutline.effectColor = new Color(.72f, .48f, .22f, .82f);
+        baseOutline.effectDistance = new Vector2(3f, -3f);
+        baseOutline.useGraphicAlpha = true;
         var knob = CreateImage(baseRect, "Knob", Vector2.zero, 100, false, false);
         knob.anchorMin = knob.anchorMax = knob.pivot = new Vector2(.5f, .5f);
-        knob.GetComponent<Image>().color = new Color(.88f, .94f, .82f, .48f);
+        knob.GetComponent<Image>().color = new Color(.88f, .68f, .38f, .76f);
         knob.GetComponent<Image>().raycastTarget = false;
         var stick = baseRect.gameObject.AddComponent<AndroidTouchStick>();
         stick.look = name == "Look";
@@ -183,6 +187,13 @@ internal sealed class AndroidTouchControls : MonoBehaviour
     private AndroidTouchButton CreateButton(RectTransform parent, string action, Vector2 position, float size, bool top = false)
     {
         var rect = CreateImage(parent, action, position, size, true, top);
+        if (action != "MapOverlay")
+        {
+            var outline = rect.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(.78f, .56f, .30f, .92f);
+            outline.effectDistance = new Vector2(3f, -3f);
+            outline.useGraphicAlpha = true;
+        }
         var labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
         var labelRect = labelObject.GetComponent<RectTransform>();
         labelRect.SetParent(rect, false); labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;
@@ -326,13 +337,19 @@ internal sealed class AndroidTouchButton : MonoBehaviour, IPointerDownHandler, I
 
     private static Color ButtonColor(string action, bool xbox)
     {
-        if (!xbox) return action == "Interact" ? new Color(.20f, .41f, .45f, .72f) : new Color(.10f, .15f, .17f, .64f);
-        if (string.Equals(action, "Jump", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "Jump Bhop", StringComparison.OrdinalIgnoreCase)) return new Color(.28f, .60f, .24f, .72f);
-        if (string.Equals(action, "Slide", StringComparison.OrdinalIgnoreCase)) return new Color(.70f, .18f, .20f, .72f);
-        if (string.Equals(action, "Interact", StringComparison.OrdinalIgnoreCase)) return new Color(.16f, .42f, .70f, .72f);
-        if (string.Equals(action, "Aim", StringComparison.OrdinalIgnoreCase)) return new Color(.86f, .68f, .12f, .78f);
-        if (string.Equals(action, "MapOverlay", StringComparison.OrdinalIgnoreCase)) return new Color(.18f, .22f, .26f, .72f);
-        return new Color(.10f, .15f, .17f, .64f);
+        if (string.Equals(action, "Jump", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "Jump Bhop", StringComparison.OrdinalIgnoreCase))
+            return new Color(.30f, .43f, .22f, .84f);
+        if (string.Equals(action, "Slide", StringComparison.OrdinalIgnoreCase))
+            return new Color(.48f, .20f, .16f, .84f);
+        if (string.Equals(action, "Interact", StringComparison.OrdinalIgnoreCase))
+            return new Color(.62f, .39f, .17f, .88f);
+        if (string.Equals(action, "Aim", StringComparison.OrdinalIgnoreCase))
+            return new Color(.68f, .50f, .22f, .88f);
+        if (string.Equals(action, "MapOverlay", StringComparison.OrdinalIgnoreCase))
+            return new Color(.24f, .17f, .11f, .72f);
+        if (string.Equals(action, "Pause", StringComparison.OrdinalIgnoreCase))
+            return new Color(.30f, .20f, .13f, .88f);
+        return new Color(.34f, .23f, .15f, .84f);
     }
 
     public void OnPointerDown(PointerEventData eventData)

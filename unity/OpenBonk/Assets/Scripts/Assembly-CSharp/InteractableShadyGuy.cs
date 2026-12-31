@@ -39,6 +39,16 @@ public class InteractableShadyGuy : BaseInteractable
 
 	public static string debugName = "Shady Guy";
 
+	private void OnEnable()
+	{
+		OpenBonkMinimapMarkers.Register(transform, new Color(0.82f, 0.48f, 0.95f, 1f));
+	}
+
+	private void OnDisable()
+	{
+		OpenBonkMinimapMarkers.Unregister(transform);
+	}
+
 	private new void Start()
 	{
 		base.Start();

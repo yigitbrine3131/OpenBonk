@@ -19,6 +19,14 @@ namespace Assets.Scripts.Saves___Serialization.SaveFiles.Configs.ConfigSettingsT
 
 		public int xp_gold_hud = 1;
 
+		public int openbonk_chest_tracker = 0;
+
+		public int openbonk_performance_overlay = 0;
+
+		public int openbonk_enemy_hp_bars = 0;
+
+		public int openbonk_minimap_markers = 0;
+
 		public List<SettingHeader> GetHeaders()
 		{
 			return new List<SettingHeader> { new SettingHeader(0, "VISUALS"), new SettingHeader(6, "ADVANCED") };

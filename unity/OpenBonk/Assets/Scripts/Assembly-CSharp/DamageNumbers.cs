@@ -36,6 +36,8 @@ public class DamageNumbers : MonoBehaviour
 
 	private float lifeRemaining;
 
+	private Color initialColor;
+
 	private void StartFadeOut()
 	{
 	}
@@ -58,6 +60,7 @@ public class DamageNumbers : MonoBehaviour
 		randomDir = Random.insideUnitSphere;
 		moveDir = Vector3.up + (randomDir + transform.forward) * moveMultiplier;
 		damageText.color = color;
+		initialColor = color;
 		damageText.text = text;
 		lifeRemaining = startFadeoutTime + fadeTime;
 		started = true;
@@ -78,6 +81,12 @@ public class DamageNumbers : MonoBehaviour
 		speed = Mathf.Lerp(speed, .02f, dt * 6f);
 		transform.localScale = Vector3.Lerp(transform.localScale, defaultScale * desiredScale, dt * 10f);
 		desiredScale = Mathf.Lerp(desiredScale, 1f, dt * 4f);
+		if (lifeRemaining <= fadeTime && fadeTime > 0f)
+		{
+			Color fadingColor = initialColor;
+			fadingColor.a *= Mathf.Clamp01(lifeRemaining / fadeTime);
+			damageText.color = fadingColor;
+		}
 	}
 
 	public static string FormatDamageNumber(float number, string decimalFormat = "0.0")
