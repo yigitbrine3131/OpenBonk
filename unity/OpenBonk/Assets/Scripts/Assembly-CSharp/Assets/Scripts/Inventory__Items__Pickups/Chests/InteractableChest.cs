@@ -147,10 +147,10 @@ namespace Assets.Scripts.Inventory__Items__Pickups.Chests
 			return isInCrypt ? debugNameCrypt : debugName;
 		}
 
-\t\tprivate void OnDisable()
-\t\t{
-\t\t\tOpenBonkMinimapMarkers.Unregister(transform);
-\t\t\tOpenBonkChestTracker.Disabled(GetInstanceID());
+		private void OnDisable()
+		{
+			OpenBonkMinimapMarkers.Unregister(transform);
+			OpenBonkChestTracker.Disabled(GetInstanceID());
 			if (ShowInDebug() && !opening) A_DebugDisable?.Invoke(GetDebugName());
 		}
 
