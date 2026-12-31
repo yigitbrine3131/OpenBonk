@@ -246,6 +246,12 @@ namespace Assets.Scripts.Objects.Pooling
 
 		private void Start()
 		{
+#if UNITY_IOS && !UNITY_EDITOR
+			// Keep transient warning objects from accumulating in very large inactive pools.
+			// The pool grows on demand and still expands when gameplay needs more objects.
+			maxWarningSpheres = Mathf.Min(maxWarningSpheres, 512);
+			Debug.Log("OpenBonk iOS pool budget: warning objects capped at " + maxWarningSpheres);
+#endif
 			if (footstepPrefab != null) footstepPool = new ObjectPool<GameObject>(() => CreatePooledItemTimeout(footstepPrefab, footstepPool, 10, .6f), OnTakeFromPool, OnReturnedToPool, OnDestroyPoolObject, true, 5, 10);
 			if (bulletHit != null) bulletHitPool = CreateObjectPoolTimeout(bulletHit, maxBulletHitPrefabs, 1.5f);
 			if (ghost != null) ghostPool = new ObjectPool<GameObject>(() => CreatePooledItem(ghost, ghostPool, 180), OnTakeFromPool, OnReturnedToPool, OnDestroyPoolObject, true, 10, 180);
@@ -328,8 +334,10 @@ namespace Assets.Scripts.Objects.Pooling
 #if UNITY_IOS && !UNITY_EDITOR
 		private System.Collections.IEnumerator PrewarmEnemyPoolIOS()
 		{
-			const int targetCount = 240;
-			const int perFrame = 30;
+			// Avoid allocating hundreds of enemy instances during scene startup.
+			// The pool can still grow on demand up to the game's normal enemy limit.
+			const int targetCount = 96;
+			const int perFrame = 12;
 			var temp = new List<GameObject>(perFrame);
 			while (enemyPool != null && enemyPool.CountAll < targetCount)
 			{
@@ -454,7 +462,11 @@ namespace Assets.Scripts.Objects.Pooling
 			if (enemyAttacksPools == null) enemyAttacksPools = new Dictionary<string, ObjectPool<GameObject>>();
 			if (!enemyAttacksPools.TryGetValue(specialAttack.attackName, out var pool))
 			{
-				pool = CreateObjectPool(specialAttack.attackPrefab, 1024);
+				int maxPoolSize = 1024;
+#if UNITY_IOS && !UNITY_EDITOR
+				maxPoolSize = 256;
+#endif
+				pool = CreateObjectPool(specialAttack.attackPrefab, maxPoolSize);
 				enemyAttacksPools.Add(specialAttack.attackName, pool);
 			}
 			return pool.Get();
@@ -466,7 +478,11 @@ namespace Assets.Scripts.Objects.Pooling
 			if (!enemyAttacksFxPools.TryGetValue(enemyAttackPrefab.eAttack, out var pool))
 			{
 				if (enemyAttackPrefab.attackEffectPrefab == null) return null;
-				pool = CreateObjectPool(enemyAttackPrefab.attackEffectPrefab, 256);
+				int maxPoolSize = 256;
+#if UNITY_IOS && !UNITY_EDITOR
+				maxPoolSize = 96;
+#endif
+				pool = CreateObjectPool(enemyAttackPrefab.attackEffectPrefab, maxPoolSize);
 				enemyAttacksFxPools.Add(enemyAttackPrefab.eAttack, pool);
 			}
 			return pool.Get();
