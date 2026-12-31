@@ -832,7 +832,15 @@ public class EffectManager : MonoBehaviour
 
 	public void AttachEnemyHpBar(Enemy enemy)
 	{
-		Instantiate(enemyHpBar).GetComponent<EnemyHpBar>().Set(enemy);
+#if UNITY_IOS && !UNITY_EDITOR
+		if (!OpenBonkEnemyHpPolicy.Enabled || enemy == null || enemyHpBar == null) return;
+#endif
+		if (enemy == null || enemyHpBar == null) return;
+		GameObject bar = Instantiate(enemyHpBar);
+		if (bar == null) return;
+		EnemyHpBar component = bar.GetComponent<EnemyHpBar>();
+		if (component == null) { Destroy(bar); return; }
+		component.Set(enemy);
 	}
 
 	private void OnDestroy()
