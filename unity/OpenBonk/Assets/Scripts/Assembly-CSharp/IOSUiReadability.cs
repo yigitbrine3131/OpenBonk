@@ -406,6 +406,19 @@ internal sealed class IOSUiReadability : MonoBehaviour
                 else if (isBackground)
                 {
                     graphic.color = new Color(0.105f, 0.078f, 0.060f, original.a);
+
+                    // Add a lightweight bronze edge to actual HUD panel surfaces.
+                    if (ContainsAny(name, "panel", "plate", "barouter", "backing"))
+                    {
+                        Outline outline = graphic.GetComponent<Outline>();
+                        if (outline == null)
+                            outline = graphic.gameObject.AddComponent<Outline>();
+
+                        outline.effectColor = new Color(0.58f, 0.38f, 0.20f, 0.88f);
+                        outline.effectDistance = new Vector2(1.25f, -1.25f);
+                        outline.useGraphicAlpha = true;
+                    }
+
                     themedIds.Add(id);
                 }
             }

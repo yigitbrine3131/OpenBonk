@@ -60,7 +60,8 @@ public class HealthUI : MonoBehaviour
 			SetHealthBarColor((EHpBarColor)SaveManager.Instance.config.cfGameSettings.hp_bar_color);
 		if (GameManager.Instance != null && GameManager.Instance.GetPlayerInventory() != null)
 			UpdateBars(GameManager.Instance.GetPlayerInventory().playerHealth);
-		RefreshHud();
+		ApplyIOSHealthTheme();
+                RefreshHud();
 	}
 
 	private void Update()
@@ -128,6 +129,30 @@ public class HealthUI : MonoBehaviour
 		if (settingName == "show_hud") RefreshHud();
 		else if (settingName == "hp_bar_color") SetHealthBarColor((EHpBarColor)(int)newValue);
 	}
+
+	private void ApplyIOSHealthTheme()
+        {
+            // Preserve the player's configured health-bar color.
+            ApplyBarColor(shieldBar, new Color(0.20f, 0.55f, 0.82f, 0.95f));
+            ApplyBarColor(overhealBar, new Color(0.95f, 0.67f, 0.18f, 0.95f));
+        }
+
+        private void ApplyBarColor(Transform bar, Color color)
+
+	{
+
+	    if (bar == null) return;
+
+	    var raw = bar.GetComponent<RawImage>();
+
+	    if (raw != null) { raw.color = color; return; }
+
+	    var image = bar.GetComponent<Image>();
+
+	    if (image != null) image.color = color;
+
+	}
+
 
 	private void RefreshHud()
 	{
