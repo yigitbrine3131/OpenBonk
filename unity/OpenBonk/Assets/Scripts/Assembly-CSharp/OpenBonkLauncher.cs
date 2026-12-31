@@ -15,6 +15,7 @@ public sealed class OpenBonkLauncher : MonoBehaviour
     private const string PrefQualityTier = "OpenBonk.QualityTier";
     private const string PrefTouchPreset = "OpenBonk.TouchPreset";
     private const string PrefTouchScale = "OpenBonk.TouchScale";
+    private const string PrefPerformanceOverlay = "OpenBonk.PerformanceOverlay";
 
     private Canvas canvas;
     private Font uiFont;
@@ -23,6 +24,8 @@ public sealed class OpenBonkLauncher : MonoBehaviour
     private Text qualityLabel;
     private Text touchPresetLabel;
     private Text touchScaleLabel;
+    private Text overlayLabel;
+    private bool performanceOverlay;
     private bool busy;
 
     private GameObject tabHome;
@@ -72,6 +75,7 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         qualityTier = Mathf.Clamp(PlayerPrefs.GetInt(PrefQualityTier, 1), 0, 2);
         touchPreset = Mathf.Clamp(PlayerPrefs.GetInt(PrefTouchPreset, 0), 0, 2);
         touchScale = Mathf.Clamp(PlayerPrefs.GetFloat(PrefTouchScale, 1.0f), 0.75f, 1.35f);
+        performanceOverlay = PlayerPrefs.GetInt(PrefPerformanceOverlay, 0) == 1;
     }
 
     private void SavePreferences()
@@ -185,6 +189,10 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         AddButton(card.transform, "DENGELİ", new Vector2(0.36f, 0.11f), new Vector2(0.64f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetQualityTier(1));
         AddButton(card.transform, "YÜKSEK", new Vector2(0.66f, 0.11f), new Vector2(0.95f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetQualityTier(2));
 
+        overlayLabel = MakeText(card.transform, PerformanceOverlayText(), 12, FontStyle.Bold, new Color(1f, .82f, .55f, 1f));
+        Place(overlayLabel.rectTransform, new Vector2(0.05f, 0.01f), new Vector2(0.66f, 0.10f));
+        AddButton(card.transform, "PERFORMANS GÖSTERGESİ", new Vector2(0.68f, 0.01f), new Vector2(0.95f, 0.10f), new Color(.30f, .19f, .11f, 1f), TogglePerformanceOverlay);
+
         return panel.gameObject;
     }
 
@@ -244,6 +252,16 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         if (tabGraphics != null) tabGraphics.SetActive(target == tabGraphics);
         if (tabControls != null) tabControls.SetActive(target == tabControls);
         if (tabSteam != null) tabSteam.SetActive(target == tabSteam);
+    }
+
+    private string PerformanceOverlayText() => "FPS / RAM / GPU: " + (performanceOverlay ? "AÇIK" : "KAPALI");
+
+    private void TogglePerformanceOverlay()
+    {
+        performanceOverlay = !performanceOverlay;
+        PlayerPrefs.SetInt(PrefPerformanceOverlay, performanceOverlay ? 1 : 0);
+        PlayerPrefs.Save();
+        if (overlayLabel != null) overlayLabel.text = PerformanceOverlayText();
     }
 
     private void SetTargetFps(int fps)
