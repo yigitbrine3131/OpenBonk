@@ -27,6 +27,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
     private readonly List<RectTransform> safeAreaTargets = new List<RectTransform>();
     private readonly List<RectTransform> fullWidthOverrides = new List<RectTransform>();
     private readonly HashSet<int> boostedIds = new HashSet<int>();
+    private readonly HashSet<int> themedIds = new HashSet<int>();
     private GameObject graceIndicatorRoot;
     private RectTransform graceFillRect;
     private TextMeshProUGUI graceLabel;
@@ -117,6 +118,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
         safeAreaTargets.Clear();
         fullWidthOverrides.Clear();
         boostedIds.Clear();
+        themedIds.Clear();
         graceIndicatorRoot = null;
         graceFillRect = null;
         graceLabel = null;
@@ -182,7 +184,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
         rt.anchoredPosition = new Vector2(0f, -92f);
         rt.sizeDelta = new Vector2(210f, 26f);
         var bg = graceIndicatorRoot.GetComponent<Image>();
-        bg.color = new Color(0.05f, 0.10f, 0.16f, 0.78f);
+        bg.color = new Color(0.16f, 0.105f, 0.065f, 0.88f);
         bg.raycastTarget = false;
 
         var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
@@ -193,7 +195,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
         graceFillRect.offsetMin = new Vector2(3f, 3f);
         graceFillRect.offsetMax = new Vector2(-3f, -3f);
         var fillImg = fillGo.GetComponent<Image>();
-        fillImg.color = new Color(0.24f, 0.84f, 1f, 0.88f);
+        fillImg.color = new Color(0.88f, 0.61f, 0.25f, 0.96f);
         fillImg.raycastTarget = false;
 
         var textGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -246,6 +248,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
                     if (xpBar is RectTransform xpRt && !fullWidthOverrides.Contains(xpRt))
                         fullWidthOverrides.Add(xpRt);
                     BoostGameplayHud(hud, uiScale);
+                    ApplyMegabonkHudTheme(hud);
                 }
 
                 Transform encounters = inner.Find("EncounterWindows");
@@ -255,7 +258,11 @@ internal sealed class IOSUiReadability : MonoBehaviour
                     // inset InventoryOverlay so left Inventory and right Stats clear the Dynamic Island cleanly.
                     Transform invOverlay = encounters.Find("InventoryOverlay");
                     if (invOverlay is RectTransform invRt) RegisterSafeAreaTarget(invRt);
-                    if (invOverlay != null) BoostStatsAndInventoryTexts(invOverlay);
+                    if (invOverlay != null)
+                    {
+                        BoostStatsAndInventoryTexts(invOverlay);
+                        ApplyMegabonkHudTheme(invOverlay);
+                    }
 
                     BoostPopupWindow(encounters.Find("LevelupScreen"), 1.08f, true);
                     BoostPopupWindow(encounters.Find("ChestOpeningWindow"), 1.10f, false);
@@ -353,6 +360,88 @@ internal sealed class IOSUiReadability : MonoBehaviour
 
         Transform itemsUi = hud.Find("ItemsUi");
         if (itemsUi != null) BoostReadableTexts(itemsUi, 24f * factor, false, false);
+    }
+
+    // A restrained Megabonk-inspired palette: charcoal/earth backgrounds, worn
+    // bronze framing, parchment labels and warm status colors. Only named HUD
+    // surfaces are recolored; gameplay icons, sprites and rarity colors stay intact.
+    private void ApplyMegabonkHudTheme(Transform root)
+    {
+        if (root == null) return;
+        foreach (Transform node in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (node == null) continue;
+            int id = node.GetInstanceID();
+            if (themedIds.Contains(id)) continue;
+
+            string name = node.name.ToLowerInvariant();
+            bool isBackground = ContainsAny(name, "background", "bg", "panel", "plate", "backing", "barouter", "container");
+            bool isFrame = ContainsAny(name, "frame", "border", "outline", "rim");
+            bool isFill = ContainsAny(name, "fill", "foreground", "progress", "barfill");
+            bool isHealth = HasHudRole(node, "health", "hp", "shield");
+            bool isXp = HasHudRole(node, "xp", "experience");
+            bool isGold = HasHudRole(node, "gold", "coin");
+            bool isSilver = HasHudRole(node, "silver");
+
+            Graphic graphic = node.GetComponent<Graphic>();
+            if (graphic != null)
+            {
+                Color original = graphic.color;
+                if (isFill)
+                {
+                    Color accent = isHealth
+                        ? (HasHudRole(node, "shield") ? new Color(0.42f, 0.67f, 0.65f) : new Color(0.82f, 0.29f, 0.19f))
+                        : isXp ? new Color(0.86f, 0.61f, 0.25f)
+                        : isGold ? new Color(0.91f, 0.68f, 0.29f)
+                        : isSilver ? new Color(0.67f, 0.70f, 0.69f)
+                        : new Color(0.72f, 0.43f, 0.22f);
+                    graphic.color = new Color(accent.r, accent.g, accent.b, original.a);
+                    themedIds.Add(id);
+                }
+                else if (isFrame)
+                {
+                    graphic.color = new Color(0.48f, 0.31f, 0.17f, original.a);
+                    themedIds.Add(id);
+                }
+                else if (isBackground)
+                {
+                    graphic.color = new Color(0.105f, 0.078f, 0.060f, original.a);
+                    themedIds.Add(id);
+                }
+            }
+
+            TMP_Text label = node.GetComponent<TMP_Text>();
+            if (label != null && IsNeutralLight(label.color))
+            {
+                Color textColor = isGold ? new Color(0.94f, 0.73f, 0.39f)
+                    : isSilver ? new Color(0.78f, 0.80f, 0.77f)
+                    : new Color(0.91f, 0.86f, 0.75f);
+                textColor.a = label.color.a;
+                label.color = textColor;
+                themedIds.Add(id);
+            }
+        }
+    }
+
+    private static bool HasHudRole(Transform node, params string[] tokens)
+    {
+        for (int depth = 0; depth < 4 && node != null; depth++, node = node.parent)
+            if (ContainsAny(node.name.ToLowerInvariant(), tokens)) return true;
+        return false;
+    }
+
+    private static bool ContainsAny(string value, params string[] tokens)
+    {
+        foreach (string token in tokens)
+            if (value.Contains(token)) return true;
+        return false;
+    }
+
+    private static bool IsNeutralLight(Color color)
+    {
+        float max = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
+        float min = Mathf.Min(color.r, Mathf.Min(color.g, color.b));
+        return max > 0.62f && (max - min) < 0.24f;
     }
 
     private void BoostPopupWindow(Transform panel, float scale, bool skipActionBadges)
