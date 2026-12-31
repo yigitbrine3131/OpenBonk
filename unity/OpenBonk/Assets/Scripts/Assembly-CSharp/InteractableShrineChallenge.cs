@@ -26,6 +26,16 @@ public class InteractableShrineChallenge : BaseInteractable
 
 	public static string debugName = "Challenges";
 
+	private void OnEnable()
+	{
+		OpenBonkMinimapMarkers.Register(transform, new Color(1f, 0.36f, 0.28f, 1f));
+	}
+
+	private void OnDisable()
+	{
+		OpenBonkMinimapMarkers.Unregister(transform);
+	}
+
 	public InteractableShrineChallenge()
 	{
 		isItemSource = true;
