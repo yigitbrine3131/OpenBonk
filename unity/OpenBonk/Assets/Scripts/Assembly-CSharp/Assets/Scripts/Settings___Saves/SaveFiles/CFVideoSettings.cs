@@ -23,7 +23,7 @@ namespace Assets.Scripts.Settings___Saves.SaveFiles
 
 		public int shadow_quality = 1;
 
-		public int shadow_resolution;
+		public int shadow_resolution = 1;
 
 		public int anti_aliasing;
 
