@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ios-port
+      - feature/ios-gameplay-enhancements
     paths:
       - ".github/workflows/ios-ipa.yml"
       - "unity/OpenBonk/Assets/**"
