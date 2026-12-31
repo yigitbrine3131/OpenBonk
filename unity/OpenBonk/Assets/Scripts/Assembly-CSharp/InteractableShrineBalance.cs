@@ -12,6 +12,16 @@ public class InteractableShrineBalance : BaseInteractable
 
 	public static string debugName = "Bald Heads";
 
+	private void OnEnable()
+	{
+		OpenBonkMinimapMarkers.Register(transform, new Color(0.45f, 0.82f, 0.45f, 1f));
+	}
+
+	private void OnDisable()
+	{
+		OpenBonkMinimapMarkers.Unregister(transform);
+	}
+
     private bool visualReplaced;
 
     protected new void Start()
