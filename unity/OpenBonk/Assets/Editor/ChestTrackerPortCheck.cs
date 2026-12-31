@@ -1,6 +1,8 @@
 using System;
 using System.Reflection;
 using Assets.Scripts.Inventory__Items__Pickups.Chests;
+using Assets.Scripts.Settings___Saves.SaveFiles;
+using Assets.Scripts.Saves___Serialization.SaveFiles.Configs.ConfigSettingsTypes;
 using UnityEngine;
 
 public static class ChestTrackerPortCheck
@@ -17,6 +19,20 @@ public static class ChestTrackerPortCheck
         try
         {
             OpenBonkItemGrantPolicy.SetEnabled(false); OpenBonkChestTracker.SetEnabled(false);
+
+            var chestSetting = typeof(CFVisualsSettings).GetField("openbonk_chest_tracker");
+            Check(chestSetting != null && (int)chestSetting.GetValue(new CFVisualsSettings()) == 0, "chest tracker defaults off");
+            Check(ConfigSettingsUtility.GetSettingType(chestSetting) == SettingType.Enum, "chest tracker uses native on/off setting control");
+            Check(ConfigSettingsUtility.SettingNameToReadable("openbonk_chest_tracker", new CFVisualsSettings()) == "Chest tracker", "chest tracker has readable settings label");
+            var settingsObject = new GameObject("chest tracker settings fixture");
+            var currentSettings = settingsObject.AddComponent<CurrentSettings>();
+            var applySetting = typeof(CurrentSettings).GetMethod("OnSettingUpdated", BindingFlags.Instance | BindingFlags.NonPublic);
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_chest_tracker", 0, 1 });
+            Check(OpenBonkChestTracker.Enabled, "settings on enables tracker");
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_chest_tracker", 1, 0 });
+            Check(!OpenBonkChestTracker.Enabled, "settings off disables tracker");
+            UnityEngine.Object.DestroyImmediate(settingsObject);
+
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", false);
             Check(!OpenBonkChestTracker.Enabled && !OpenBonkItemGrantPolicy.Enabled, "false result enables nothing");
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", true);
