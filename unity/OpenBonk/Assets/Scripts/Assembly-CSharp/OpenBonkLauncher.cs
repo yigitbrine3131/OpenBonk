@@ -112,32 +112,32 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         scaler.referenceResolution = new Vector2(844, 390);
         scaler.matchWidthOrHeight = 0.5f;
 
-        var bg = MakePanel(root.transform, "Background", new Color(0.035f, 0.055f, 0.075f, 1f));
+        var bg = MakePanel(root.transform, "Background", new Color(0.055f, 0.035f, 0.022f, 1f));
         Stretch(bg.rectTransform);
 
         // Header bar
-        var header = MakePanel(bg.transform, "Header", new Color(0.055f, 0.085f, 0.115f, 1f));
+        var header = MakePanel(bg.transform, "Header", new Color(0.12f, 0.072f, 0.038f, 1f));
         Place(header.rectTransform, new Vector2(0f, 0.84f), new Vector2(1f, 1f));
-        var title = MakeText(header.transform, "MEGABONK  •  iOS LAUNCHER", 20, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
+        var title = MakeText(header.transform, "MEGABONK  •  iOS LAUNCHER", 20, FontStyle.Bold, new Color(0.90f, 0.62f, 0.30f, 1f));
         title.alignment = TextAnchor.MiddleLeft;
         Place(title.rectTransform, new Vector2(0.03f, 0f), new Vector2(0.65f, 1f));
 
-        var version = MakeText(header.transform, "v" + Application.version + "  |  " + SystemInfo.systemMemorySize + " MB RAM", 11, FontStyle.Normal, new Color(0.72f, 0.78f, 0.84f, 1f));
+        var version = MakeText(header.transform, "v" + Application.version + "  |  " + SystemInfo.systemMemorySize + " MB RAM", 11, FontStyle.Normal, new Color(0.78f, 0.69f, 0.55f, 1f));
         version.alignment = TextAnchor.MiddleRight;
         Place(version.rectTransform, new Vector2(0.65f, 0f), new Vector2(0.97f, 1f));
 
         // Left navigation sidebar
-        var nav = MakePanel(bg.transform, "Nav", new Color(0.045f, 0.07f, 0.095f, 1f));
+        var nav = MakePanel(bg.transform, "Nav", new Color(0.075f, 0.045f, 0.026f, 1f));
         Place(nav.rectTransform, new Vector2(0f, 0f), new Vector2(0.22f, 0.84f));
 
-        AddButton(nav.transform, "ANA MENÜ", new Vector2(0.08f, 0.77f), new Vector2(0.92f, 0.91f), new Color(0.14f, 0.24f, 0.30f, 1f), () => ShowTab(tabHome));
-        AddButton(nav.transform, "GRAFİK & FPS", new Vector2(0.08f, 0.59f), new Vector2(0.92f, 0.73f), new Color(0.14f, 0.24f, 0.30f, 1f), () => ShowTab(tabGraphics));
-        AddButton(nav.transform, "KONTROLLER", new Vector2(0.08f, 0.41f), new Vector2(0.92f, 0.55f), new Color(0.14f, 0.24f, 0.30f, 1f), () => ShowTab(tabControls));
-        AddButton(nav.transform, "STEAM", new Vector2(0.08f, 0.23f), new Vector2(0.92f, 0.37f), new Color(0.14f, 0.24f, 0.30f, 1f), () => ShowTab(tabSteam));
+        AddButton(nav.transform, "ANA MENÜ", new Vector2(0.08f, 0.77f), new Vector2(0.92f, 0.91f), new Color(0.25f, 0.15f, 0.085f, 1f), () => ShowTab(tabHome));
+        AddButton(nav.transform, "GRAFİK & FPS", new Vector2(0.08f, 0.59f), new Vector2(0.92f, 0.73f), new Color(0.25f, 0.15f, 0.085f, 1f), () => ShowTab(tabGraphics));
+        AddButton(nav.transform, "KONTROLLER", new Vector2(0.08f, 0.41f), new Vector2(0.92f, 0.55f), new Color(0.25f, 0.15f, 0.085f, 1f), () => ShowTab(tabControls));
+        AddButton(nav.transform, "STEAM", new Vector2(0.08f, 0.23f), new Vector2(0.92f, 0.37f), new Color(0.25f, 0.15f, 0.085f, 1f), () => ShowTab(tabSteam));
         AddButton(nav.transform, "OYUNA BAŞLA", new Vector2(0.08f, 0.04f), new Vector2(0.92f, 0.19f), new Color(0.90f, 0.36f, 0.12f, 1f), ContinueToGame);
 
         // Content area
-        var content = MakePanel(bg.transform, "Content", new Color(0.035f, 0.055f, 0.075f, 1f));
+        var content = MakePanel(bg.transform, "Content", new Color(0.055f, 0.035f, 0.022f, 1f));
         Place(content.rectTransform, new Vector2(0.22f, 0f), new Vector2(1f, 0.84f));
 
         tabHome = BuildHomeTab(content.transform);
@@ -153,7 +153,7 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         var panel = MakePanel(parent, "TabHome", Color.clear);
         Stretch(panel.rectTransform);
 
-        var infoCard = MakePanel(panel.transform, "StatusCard", new Color(0.06f, 0.095f, 0.13f, 1f));
+        var infoCard = MakePanel(panel.transform, "StatusCard", new Color(0.105f, 0.065f, 0.036f, 1f));
         Place(infoCard.rectTransform, new Vector2(0.04f, 0.42f), new Vector2(0.96f, 0.90f));
         status = MakeText(infoCard.transform, "Oyun verisi kontrol ediliyor…", 14, FontStyle.Normal, Color.white);
         status.alignment = TextAnchor.MiddleCenter;
@@ -172,22 +172,22 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         var panel = MakePanel(parent, "TabGraphics", Color.clear);
         Stretch(panel.rectTransform);
 
-        var card = MakePanel(panel.transform, "GraphicsCard", new Color(0.06f, 0.095f, 0.13f, 1f));
+        var card = MakePanel(panel.transform, "GraphicsCard", new Color(0.105f, 0.065f, 0.036f, 1f));
         Place(card.rectTransform, new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.90f));
 
-        fpsLabel = MakeText(card.transform, "Hedef FPS: " + targetFps + " FPS", 15, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
+        fpsLabel = MakeText(card.transform, "Hedef FPS: " + targetFps + " FPS", 15, FontStyle.Bold, new Color(0.90f, 0.62f, 0.30f, 1f));
         Place(fpsLabel.rectTransform, new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.88f));
 
-        AddButton(card.transform, "30 FPS (Pil Tasarrufu)", new Vector2(0.05f, 0.52f), new Vector2(0.34f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTargetFps(30));
+        AddButton(card.transform, "30 FPS (Pil Tasarrufu)", new Vector2(0.05f, 0.52f), new Vector2(0.34f, 0.68f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetTargetFps(30));
         AddButton(card.transform, "60 FPS (Önerilen)", new Vector2(0.36f, 0.52f), new Vector2(0.64f, 0.68f), new Color(0.90f, 0.36f, 0.12f, 1f), () => SetTargetFps(60));
-        AddButton(card.transform, "60 FPS (iPhone 12)", new Vector2(0.66f, 0.52f), new Vector2(0.95f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTargetFps(60));
+        AddButton(card.transform, "60 FPS (iPhone 12)", new Vector2(0.66f, 0.52f), new Vector2(0.95f, 0.68f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetTargetFps(60));
 
-        qualityLabel = MakeText(card.transform, "Grafik Kalitesi: " + QualityTierName(qualityTier), 15, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
+        qualityLabel = MakeText(card.transform, "Grafik Kalitesi: " + QualityTierName(qualityTier), 15, FontStyle.Bold, new Color(0.90f, 0.62f, 0.30f, 1f));
         Place(qualityLabel.rectTransform, new Vector2(0.05f, 0.31f), new Vector2(0.95f, 0.47f));
 
-        AddButton(card.transform, "PERFORMANS", new Vector2(0.05f, 0.11f), new Vector2(0.34f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetQualityTier(0));
-        AddButton(card.transform, "DENGELİ", new Vector2(0.36f, 0.11f), new Vector2(0.64f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetQualityTier(1));
-        AddButton(card.transform, "YÜKSEK", new Vector2(0.66f, 0.11f), new Vector2(0.95f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetQualityTier(2));
+        AddButton(card.transform, "PERFORMANS", new Vector2(0.05f, 0.11f), new Vector2(0.34f, 0.27f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetQualityTier(0));
+        AddButton(card.transform, "DENGELİ", new Vector2(0.36f, 0.11f), new Vector2(0.64f, 0.27f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetQualityTier(1));
+        AddButton(card.transform, "YÜKSEK", new Vector2(0.66f, 0.11f), new Vector2(0.95f, 0.27f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetQualityTier(2));
 
         overlayLabel = MakeText(card.transform, PerformanceOverlayText(), 12, FontStyle.Bold, new Color(1f, .82f, .55f, 1f));
         Place(overlayLabel.rectTransform, new Vector2(0.05f, 0.01f), new Vector2(0.66f, 0.10f));
@@ -201,21 +201,21 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         var panel = MakePanel(parent, "TabControls", Color.clear);
         Stretch(panel.rectTransform);
 
-        var card = MakePanel(panel.transform, "ControlsCard", new Color(0.06f, 0.095f, 0.13f, 1f));
+        var card = MakePanel(panel.transform, "ControlsCard", new Color(0.105f, 0.065f, 0.036f, 1f));
         Place(card.rectTransform, new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.90f));
 
-        touchPresetLabel = MakeText(card.transform, "Düzen Tercihi: " + TouchPresetName(touchPreset), 15, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
+        touchPresetLabel = MakeText(card.transform, "Düzen Tercihi: " + TouchPresetName(touchPreset), 15, FontStyle.Bold, new Color(0.90f, 0.62f, 0.30f, 1f));
         Place(touchPresetLabel.rectTransform, new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.88f));
 
-        AddButton(card.transform, "VARSAYILAN", new Vector2(0.05f, 0.52f), new Vector2(0.34f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTouchPreset(0));
-        AddButton(card.transform, "GENİŞ", new Vector2(0.36f, 0.52f), new Vector2(0.64f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTouchPreset(1));
-        AddButton(card.transform, "KOMPAKT", new Vector2(0.66f, 0.52f), new Vector2(0.95f, 0.68f), new Color(0.18f, 0.30f, 0.38f, 1f), () => SetTouchPreset(2));
+        AddButton(card.transform, "VARSAYILAN", new Vector2(0.05f, 0.52f), new Vector2(0.34f, 0.68f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetTouchPreset(0));
+        AddButton(card.transform, "GENİŞ", new Vector2(0.36f, 0.52f), new Vector2(0.64f, 0.68f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetTouchPreset(1));
+        AddButton(card.transform, "KOMPAKT", new Vector2(0.66f, 0.52f), new Vector2(0.95f, 0.68f), new Color(0.27f, 0.17f, 0.095f, 1f), () => SetTouchPreset(2));
 
         touchScaleLabel = MakeText(card.transform, "Ölçek Tercihi: " + Mathf.RoundToInt(touchScale * 100f) + "%", 15, FontStyle.Bold, Color.white);
         Place(touchScaleLabel.rectTransform, new Vector2(0.05f, 0.31f), new Vector2(0.95f, 0.47f));
 
-        AddButton(card.transform, "KÜÇÜLT (-10%)", new Vector2(0.10f, 0.11f), new Vector2(0.46f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => AdjustTouchScale(-0.10f));
-        AddButton(card.transform, "BÜYÜT (+10%)", new Vector2(0.54f, 0.11f), new Vector2(0.90f, 0.27f), new Color(0.18f, 0.30f, 0.38f, 1f), () => AdjustTouchScale(0.10f));
+        AddButton(card.transform, "KÜÇÜLT (-10%)", new Vector2(0.10f, 0.11f), new Vector2(0.46f, 0.27f), new Color(0.27f, 0.17f, 0.095f, 1f), () => AdjustTouchScale(-0.10f));
+        AddButton(card.transform, "BÜYÜT (+10%)", new Vector2(0.54f, 0.11f), new Vector2(0.90f, 0.27f), new Color(0.27f, 0.17f, 0.095f, 1f), () => AdjustTouchScale(0.10f));
 
         return panel.gameObject;
     }
@@ -225,10 +225,10 @@ public sealed class OpenBonkLauncher : MonoBehaviour
         var panel = MakePanel(parent, "TabSteam", Color.clear);
         Stretch(panel.rectTransform);
 
-        var card = MakePanel(panel.transform, "SteamCard", new Color(0.06f, 0.095f, 0.13f, 1f));
+        var card = MakePanel(panel.transform, "SteamCard", new Color(0.105f, 0.065f, 0.036f, 1f));
         Place(card.rectTransform, new Vector2(0.04f, 0.12f), new Vector2(0.96f, 0.90f));
 
-        var heading = MakeText(card.transform, "STEAM HESABI VE LİDERLİK TABLOSU", 16, FontStyle.Bold, new Color(0.25f, 0.88f, 0.82f, 1f));
+        var heading = MakeText(card.transform, "STEAM HESABI VE LİDERLİK TABLOSU", 16, FontStyle.Bold, new Color(0.90f, 0.62f, 0.30f, 1f));
         Place(heading.rectTransform, new Vector2(0.05f, 0.72f), new Vector2(0.95f, 0.88f));
 
         var body = MakeText(
