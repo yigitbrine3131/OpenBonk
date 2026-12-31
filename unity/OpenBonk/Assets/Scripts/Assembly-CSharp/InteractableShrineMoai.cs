@@ -12,6 +12,16 @@ public class InteractableShrineMoai : BaseInteractable
 
 	public static string debugName = "Moais";
 
+	private void OnEnable()
+	{
+		OpenBonkMinimapMarkers.Register(transform, new Color(0.30f, 0.82f, 0.78f, 1f));
+	}
+
+	private void OnDisable()
+	{
+		OpenBonkMinimapMarkers.Unregister(transform);
+	}
+
     private bool visualReplaced;
 
     protected new void Start()
