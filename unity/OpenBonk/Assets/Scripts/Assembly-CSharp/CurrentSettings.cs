@@ -275,6 +275,7 @@ public class CurrentSettings : MonoBehaviour
 			case "soft_particles": UpdateSoftParticles((int)value); break;
 			case "warning_color": UpdateWarningColor((int)value); break;
 			case "openbonk_chest_tracker": OpenBonkChestTracker.SetEnabled((int)value != 0); break;
+			case "openbonk_performance_overlay": IOSPerformanceHud.SetEnabled((int)value != 0); break;
 			case "master_volume": UpdateMixerVolume((float)value, "MasterVolume"); break;
 			case "music": UpdateMixerVolume((float)value, "MusicVolume"); break;
 			case "game_sfx": UpdateMixerVolume((float)value, "GameSfxVolume"); break;
