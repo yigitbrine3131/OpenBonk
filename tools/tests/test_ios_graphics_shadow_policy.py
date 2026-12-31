@@ -31,6 +31,25 @@ class IOSGraphicsShadowPolicyTests(unittest.TestCase):
         self.assertIn("primary.shadows != LightShadows.None", source)
         self.assertIn("SceneManager.sceneLoaded += OnSceneLoaded;", source)
 
+    def test_ios_anti_aliasing_uses_render_target_supported_sample_count(self):
+        settings = (ROOT / "CurrentSettings.cs").read_text(encoding="utf-8")
+        method = settings.split("private void UpdateAntiAliasing(int i)", 1)[1].split("private void UpdateSoftParticles", 1)[0]
+        self.assertIn("#if UNITY_IOS && !UNITY_EDITOR", method)
+        self.assertIn("IOSAntiAliasingCompatibility.Apply(i);", method)
+        self.assertIn("QualitySettings.antiAliasing = i == 0 ? 0 : (int)Mathf.Pow(2f, i);", method)
+
+        policy = (ROOT / "IOSAntiAliasingCompatibility.cs").read_text(encoding="utf-8")
+        self.assertIn("SystemInfo.GetRenderTextureSupportedMSAASampleCount(descriptor)", policy)
+        self.assertIn("descriptor.msaaSamples = requestedSamples;", policy)
+        self.assertIn("QualitySettings.antiAliasing = appliedSamples;", policy)
+
+    def test_msaa_falls_back_to_supported_standard_levels(self):
+        policy = (ROOT / "IOSAntiAliasingCompatibility.cs").read_text(encoding="utf-8")
+        self.assertIn("if (requestedSamples < 2 || supportedSamples < 2) return 0;", policy)
+        self.assertIn("if (supportedSamples >= requestedSamples) return requestedSamples;", policy)
+        self.assertIn("if (requestedSamples >= 8 && supportedSamples >= 4) return 4;", policy)
+        self.assertIn("if (requestedSamples >= 4 && supportedSamples >= 2) return 2;", policy)
+
 
 if __name__ == "__main__":
     unittest.main()
