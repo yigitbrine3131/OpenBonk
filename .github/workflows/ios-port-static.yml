@@ -34,5 +34,8 @@ jobs:
       - name: Run Unity metadata GUID regression tests
         run: |
           python3 -m unittest discover -s tools/tests -p 'test_check_unity_meta_guids.py' -v
+      - name: Run iOS graphics shadow policy regression tests
+        run: |
+          python3 -m unittest discover -s tools/tests -p 'test_ios_graphics_shadow_policy.py' -v
       - name: Check patch whitespace
         run: git diff --check
