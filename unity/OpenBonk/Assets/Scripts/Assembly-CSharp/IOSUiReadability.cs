@@ -17,7 +17,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
     private const float DefaultUiScale = 1.15f;
 
     private static IOSUiReadability instance;
-    private static float user3DScale = 0.75f;
+    private static float user3DScale = 0.82f;
     private static float thermal3DScaleCap = 1.0f;
     private static float applied3DScale = -1f;
 
@@ -35,9 +35,36 @@ internal sealed class IOSUiReadability : MonoBehaviour
     private static void Bootstrap()
     {
         if (instance != null) return;
+        ApplyIOSGraphicsProfile();
         var go = new GameObject("OpenBonkIOSUiReadability");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<IOSUiReadability>();
+    }
+
+    // A14-focused profile: restore a modest real-time shadow pass while keeping
+    // MSAA disabled (the previous MSAA path could produce purple frames on Metal).
+    // One hard-shadow cascade and a short distance limit bound the GPU cost.
+    private static void ApplyIOSGraphicsProfile()
+    {
+        QualitySettings.vSyncCount = 0;
+        QualitySettings.antiAliasing = 0;
+        QualitySettings.shadows = ShadowQuality.All;
+        QualitySettings.shadowResolution = ShadowResolution.Medium;
+        QualitySettings.shadowCascades = 1;
+        QualitySettings.shadowDistance = 36f;
+        QualitySettings.lodBias = 1.05f;
+        QualitySettings.maximumLODLevel = 0;
+        QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+        Application.targetFrameRate = 60;
+        Time.maximumDeltaTime = 0.1f;
+
+        // Keep directional key lighting readable without enabling expensive
+        // soft shadows on every point/spot light.
+        foreach (Light light in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (light != null && light.type == LightType.Directional && light.enabled && light.intensity > 0f)
+                light.shadows = LightShadows.Hard;
+        }
     }
 
     internal static float GetUiScale()
@@ -92,6 +119,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
         graceFillRect = null;
         graceLabel = null;
         lastSafeArea = Rect.zero;
+        ApplyIOSGraphicsProfile();
         ApplyDynamic3DScale(true);
         ApplyToActiveScene(false);
     }
