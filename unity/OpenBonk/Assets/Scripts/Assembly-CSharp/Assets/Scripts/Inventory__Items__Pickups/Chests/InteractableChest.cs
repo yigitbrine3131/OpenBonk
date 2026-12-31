@@ -33,10 +33,11 @@ namespace Assets.Scripts.Inventory__Items__Pickups.Chests
 
 		public static string debugNameCrypt = "Crypt Chests";
 
-		private void OnEnable()
-		{
-			OpenBonkChestTracker.Register(GetInstanceID());
-		}
+\t\tprivate void OnEnable()
+\t\t{
+\t\t\tOpenBonkChestTracker.Register(GetInstanceID());
+\t\t\tOpenBonkMinimapMarkers.Register(transform, new Color(1f, 0.72f, 0.18f, 1f));
+\t\t}
 
 		private void Awake()
 		{
@@ -146,9 +147,10 @@ namespace Assets.Scripts.Inventory__Items__Pickups.Chests
 			return isInCrypt ? debugNameCrypt : debugName;
 		}
 
-		private void OnDisable()
-		{
-			OpenBonkChestTracker.Disabled(GetInstanceID());
+\t\tprivate void OnDisable()
+\t\t{
+\t\t\tOpenBonkMinimapMarkers.Unregister(transform);
+\t\t\tOpenBonkChestTracker.Disabled(GetInstanceID());
 			if (ShowInDebug() && !opening) A_DebugDisable?.Invoke(GetDebugName());
 		}
 
