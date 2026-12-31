@@ -193,7 +193,13 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         label.enableAutoSizing = true; label.fontSizeMin = 16; label.fontSizeMax = label.fontSize;
         label.alignment = TextAlignmentOptions.Center; label.color = new Color(1f, .84f, .58f, 1f);
         label.raycastTarget = false;
-        var buttonImage = rect.GetComponent<Image>();\n        buttonImage.color = new Color(.24f, .15f, .09f, .76f);\n        var bronzeEdge = rect.gameObject.AddComponent<Outline>();\n        bronzeEdge.effectColor = new Color(.82f, .52f, .24f, .88f);\n        bronzeEdge.effectDistance = new Vector2(2f, -2f);\n        bronzeEdge.useGraphicAlpha = true;\n        var button = rect.gameObject.AddComponent<AndroidTouchButton>();
+        var buttonImage = rect.GetComponent<Image>();
+        buttonImage.color = new Color(.24f, .15f, .09f, .76f);
+        var bronzeEdge = rect.gameObject.AddComponent<Outline>();
+        bronzeEdge.effectColor = new Color(.82f, .52f, .24f, .88f);
+        bronzeEdge.effectDistance = new Vector2(2f, -2f);
+        bronzeEdge.useGraphicAlpha = true;
+        var button = rect.gameObject.AddComponent<AndroidTouchButton>();
         button.action = action; button.label = label; button.ghost = action == "MapOverlay";
         button.RefreshLabel();
         return button;
