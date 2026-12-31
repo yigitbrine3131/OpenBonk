@@ -180,6 +180,7 @@ namespace Assets.Scripts.Settings___Saves.SaveFiles
 		public static string SettingNameToReadable(string s, CFSettings cfSettings)
 		{
 			if (s == "openbonk_chest_tracker") return "Chest tracker";
+			if (s == "openbonk_performance_overlay") return "Performance overlay";
 			if (s == "swap_menu_ab") return AndroidControlText.SwapMenuButtons;
 			if (s == "touch_controls") return AndroidControlText.TouchControls;
 			string key = CheckSettingName(s);
