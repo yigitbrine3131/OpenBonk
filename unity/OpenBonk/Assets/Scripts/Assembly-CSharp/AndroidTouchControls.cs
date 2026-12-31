@@ -170,10 +170,10 @@ internal sealed class AndroidTouchControls : MonoBehaviour
     private void CreateStick(RectTransform parent, string name, Vector2 position, bool rightAnchor)
     {
         var baseRect = CreateImage(parent, name, position, 245, rightAnchor, false);
-        baseRect.GetComponent<Image>().color = new Color(.08f, .12f, .14f, .46f);
+        baseRect.GetComponent<Image>().color = new Color(.20f, .12f, .075f, .72f);
         var knob = CreateImage(baseRect, "Knob", Vector2.zero, 100, false, false);
         knob.anchorMin = knob.anchorMax = knob.pivot = new Vector2(.5f, .5f);
-        knob.GetComponent<Image>().color = new Color(.88f, .94f, .82f, .48f);
+        knob.GetComponent<Image>().color = new Color(.78f, .48f, .22f, .72f);
         knob.GetComponent<Image>().raycastTarget = false;
         var stick = baseRect.gameObject.AddComponent<AndroidTouchStick>();
         stick.look = name == "Look";
@@ -191,9 +191,9 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         label.font = TMP_Settings.defaultFontAsset;
         label.fontSize = action == "Interact" ? 25 : 29;
         label.enableAutoSizing = true; label.fontSizeMin = 16; label.fontSizeMax = label.fontSize;
-        label.alignment = TextAlignmentOptions.Center; label.color = new Color(.96f, .97f, .90f, 1f);
+        label.alignment = TextAlignmentOptions.Center; label.color = new Color(1f, .84f, .58f, 1f);
         label.raycastTarget = false;
-        var button = rect.gameObject.AddComponent<AndroidTouchButton>();
+        var buttonImage = rect.GetComponent<Image>();\n        buttonImage.color = new Color(.24f, .15f, .09f, .76f);\n        var bronzeEdge = rect.gameObject.AddComponent<Outline>();\n        bronzeEdge.effectColor = new Color(.82f, .52f, .24f, .88f);\n        bronzeEdge.effectDistance = new Vector2(2f, -2f);\n        bronzeEdge.useGraphicAlpha = true;\n        var button = rect.gameObject.AddComponent<AndroidTouchButton>();
         button.action = action; button.label = label; button.ghost = action == "MapOverlay";
         button.RefreshLabel();
         return button;
