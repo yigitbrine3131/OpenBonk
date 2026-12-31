@@ -25,6 +25,7 @@ public static class ChestTrackerPortCheck
             Check(ConfigSettingsUtility.GetSettingType(chestSetting) == SettingType.Enum, "chest tracker uses native on/off setting control");
             Check(ConfigSettingsUtility.SettingNameToReadable("openbonk_chest_tracker", new CFVisualsSettings()) == "Chest tracker", "chest tracker has readable settings label");
             var settingsObject = new GameObject("chest tracker settings fixture");
+            settingsObject.SetActive(false);
             var currentSettings = settingsObject.AddComponent<CurrentSettings>();
             var applySetting = typeof(CurrentSettings).GetMethod("OnSettingUpdated", BindingFlags.Instance | BindingFlags.NonPublic);
             applySetting.Invoke(currentSettings, new object[] { "openbonk_chest_tracker", 0, 1 });
