@@ -15,6 +15,16 @@ public class InteractableShrineCursed : BaseInteractable
 
 	public static string debugName = "Boss Curses";
 
+	private void OnEnable()
+	{
+		OpenBonkMinimapMarkers.Register(transform, new Color(0.70f, 0.42f, 0.88f, 1f));
+	}
+
+	private void OnDisable()
+	{
+		OpenBonkMinimapMarkers.Unregister(transform);
+	}
+
 	public override bool Interact()
 	{
 		if (done) return false;
