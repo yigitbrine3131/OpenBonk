@@ -182,6 +182,7 @@ namespace Assets.Scripts.Settings___Saves.SaveFiles
 			if (s == "openbonk_chest_tracker") return "Chest tracker";
 			if (s == "openbonk_performance_overlay") return "Performance overlay";
 			if (s == "openbonk_enemy_hp_bars") return "Enemy health bars";
+			if (s == "openbonk_minimap_markers") return "Minimap markers";
 			if (s == "swap_menu_ab") return AndroidControlText.SwapMenuButtons;
 			if (s == "touch_controls") return AndroidControlText.TouchControls;
 			string key = CheckSettingName(s);
