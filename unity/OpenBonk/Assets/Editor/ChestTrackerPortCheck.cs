@@ -34,6 +34,22 @@ public static class ChestTrackerPortCheck
             Check(!OpenBonkChestTracker.Enabled, "settings off disables tracker");
             UnityEngine.Object.DestroyImmediate(settingsObject);
 
+            var performanceSetting = typeof(CFVisualsSettings).GetField("openbonk_performance_overlay");
+            Check(performanceSetting != null && (int)performanceSetting.GetValue(new CFVisualsSettings()) == 0, "performance overlay defaults off");
+            Check(ConfigSettingsUtility.GetSettingType(performanceSetting) == SettingType.Enum, "performance overlay uses native on/off setting control");
+            Check(ConfigSettingsUtility.SettingNameToReadable("openbonk_performance_overlay", new CFVisualsSettings()) == "Performance overlay", "performance overlay has readable settings label");
+            settingsObject = new GameObject("performance overlay settings fixture");
+            settingsObject.SetActive(false);
+            currentSettings = settingsObject.AddComponent<CurrentSettings>();
+            applySetting = typeof(CurrentSettings).GetMethod("OnSettingUpdated", BindingFlags.Instance | BindingFlags.NonPublic);
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_performance_overlay", 0, 1 });
+            var performanceHudType = typeof(CurrentSettings).Assembly.GetType("IOSPerformanceHud");
+            var performanceEnabled = performanceHudType?.GetProperty("Enabled", BindingFlags.Static | BindingFlags.NonPublic);
+            Check(performanceEnabled != null && (bool)performanceEnabled.GetValue(null), "settings on enables performance overlay");
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_performance_overlay", 1, 0 });
+            Check(!(bool)performanceEnabled.GetValue(null), "settings off disables performance overlay");
+            UnityEngine.Object.DestroyImmediate(settingsObject);
+
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", false);
             Check(!OpenBonkChestTracker.Enabled && !OpenBonkItemGrantPolicy.Enabled, "false result enables nothing");
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", true);
