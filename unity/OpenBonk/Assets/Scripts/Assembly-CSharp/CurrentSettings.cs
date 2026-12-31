@@ -410,6 +410,7 @@ public class CurrentSettings : MonoBehaviour
 		QualitySettings.shadows = (UnityEngine.ShadowQuality)i;
 #if UNITY_IOS && !UNITY_EDITOR
 		QualitySettings.shadowCascades = Mathf.Min(i * 2, 2);
+		IOSShadowCompatibility.Apply();
 #else
 		QualitySettings.shadowCascades = i * 2;
 #endif
