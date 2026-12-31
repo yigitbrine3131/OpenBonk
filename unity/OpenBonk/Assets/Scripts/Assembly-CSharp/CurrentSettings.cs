@@ -433,7 +433,11 @@ public class CurrentSettings : MonoBehaviour
 
 	private void UpdateAntiAliasing(int i)
 	{
+#if UNITY_IOS && !UNITY_EDITOR
+		IOSAntiAliasingCompatibility.Apply(i);
+#else
 		QualitySettings.antiAliasing = i == 0 ? 0 : (int)Mathf.Pow(2f, i);
+#endif
 	}
 
 	private void UpdateSoftParticles(int b)
