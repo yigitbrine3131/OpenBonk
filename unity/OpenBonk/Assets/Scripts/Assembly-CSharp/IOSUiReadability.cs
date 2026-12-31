@@ -48,8 +48,10 @@ internal sealed class IOSUiReadability : MonoBehaviour
     {
         QualitySettings.vSyncCount = 0;
         QualitySettings.antiAliasing = 0;
-        QualitySettings.shadows = ShadowQuality.All;
-        QualitySettings.shadowResolution = ShadowResolution.Medium;
+        // Fully qualify Unity's enums: game/plugin namespaces also define shadow-related
+        // types, which otherwise bind these assignments to incompatible enum definitions.
+        QualitySettings.shadows = UnityEngine.ShadowQuality.All;
+        QualitySettings.shadowResolution = UnityEngine.ShadowResolution.Medium;
         QualitySettings.shadowCascades = 1;
         QualitySettings.shadowDistance = 36f;
         QualitySettings.lodBias = 1.05f;
