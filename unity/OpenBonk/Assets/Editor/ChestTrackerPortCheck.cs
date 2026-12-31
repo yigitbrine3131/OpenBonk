@@ -50,6 +50,20 @@ public static class ChestTrackerPortCheck
             Check(!(bool)performanceEnabled.GetValue(null), "settings off disables performance overlay");
             UnityEngine.Object.DestroyImmediate(settingsObject);
 
+            var enemyHpSetting = typeof(CFVisualsSettings).GetField("openbonk_enemy_hp_bars");
+            Check(enemyHpSetting != null && (int)enemyHpSetting.GetValue(new CFVisualsSettings()) == 0, "enemy HP bars default off");
+            Check(ConfigSettingsUtility.GetSettingType(enemyHpSetting) == SettingType.Enum, "enemy HP bars use native on/off setting control");
+            Check(ConfigSettingsUtility.SettingNameToReadable("openbonk_enemy_hp_bars", new CFVisualsSettings()) == "Enemy health bars", "enemy HP bars have readable settings label");
+            settingsObject = new GameObject("enemy HP bars settings fixture");
+            settingsObject.SetActive(false);
+            currentSettings = settingsObject.AddComponent<CurrentSettings>();
+            applySetting = typeof(CurrentSettings).GetMethod("OnSettingUpdated", BindingFlags.Instance | BindingFlags.NonPublic);
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_enemy_hp_bars", 0, 1 });
+            Check(OpenBonkEnemyHpPolicy.Enabled, "settings on enables enemy HP bars");
+            applySetting.Invoke(currentSettings, new object[] { "openbonk_enemy_hp_bars", 1, 0 });
+            Check(!OpenBonkEnemyHpPolicy.Enabled, "settings off disables enemy HP bars");
+            UnityEngine.Object.DestroyImmediate(settingsObject);
+
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", false);
             Check(!OpenBonkChestTracker.Enabled && !OpenBonkItemGrantPolicy.Enabled, "false result enables nothing");
             OpenBonkOptionalUiPolicy.Apply("chest_tracker", true);
