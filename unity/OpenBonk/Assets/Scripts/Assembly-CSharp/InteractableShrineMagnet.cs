@@ -13,6 +13,16 @@ public class InteractableShrineMagnet : BaseInteractable
 
 	public static string debugName = "Magnet Shrines";
 
+	private void OnEnable()
+	{
+		OpenBonkMinimapMarkers.Register(transform, new Color(0.34f, 0.68f, 1f, 1f));
+	}
+
+	private void OnDisable()
+	{
+		OpenBonkMinimapMarkers.Unregister(transform);
+	}
+
 	public override bool Interact()
 	{
 		if (done) return false;
