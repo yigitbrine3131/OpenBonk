@@ -1588,14 +1588,20 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 			runConfig.stageData = mapData.stages[Mathf.Clamp(data.stageIndex, 0, mapData.stages.Length - 1)];
 
 		CharacterMenu.selectedCharacter = charData.eCharacter;
-		if (data.skinIndex >= 0 && SaveManager.Instance?.config?.preferences != null)
+		var preferences = SaveManager.Instance?.config?.preferences;
+		if (preferences != null)
 		{
+			// Continue must restore the same character as the run, not only the
+			// transient static selection. The menu reads preferences.selectedCharacter
+			// when it is recreated after a cold app launch.
+			preferences.selectedCharacter = charData.eCharacter;
+			int skinIndex = data.skinIndex;
 			var availableSkins = DataManager.Instance.GetSkins(charData.eCharacter);
-			if (availableSkins != null && data.skinIndex < availableSkins.Count)
-			{
-				SaveManager.Instance.config.preferences.characterSkins[charData.eCharacter] = data.skinIndex;
-				SaveManager.Instance.SaveConfig();
-			}
+			if (availableSkins != null && skinIndex >= 0 && skinIndex < availableSkins.Count)
+				preferences.characterSkins[charData.eCharacter] = skinIndex;
+			else if (skinIndex >= 0)
+				Debug.LogWarning($"IOSRunSaveManager: saved skin index {skinIndex} is not available for {charData.eCharacter}; preserving the configured skin.");
+			SaveManager.Instance.SaveConfig();
 		}
 
 		// Arm independent restore flags so Awake/Start order differences between tiled
