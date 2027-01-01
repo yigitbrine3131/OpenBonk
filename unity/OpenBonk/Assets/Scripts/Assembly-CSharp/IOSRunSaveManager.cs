@@ -181,6 +181,7 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 {
 	private static IOSRunSaveManager instance;
 	private static IOSRunSaveData activeSceneResumeData;
+	private static IOSRunSaveData pendingMapFogRestoreData;
 	private static bool pendingPlayerRestore;
 	private static bool pendingTimersRestore;
 	private static bool pendingMapSeedRestore;
@@ -303,6 +304,7 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 		}
 		pendingCrowdGroups.Clear();
 		activeSceneResumeData = null;
+		pendingMapFogRestoreData = null;
 		pendingPlayerRestore = false;
 		pendingTimersRestore = false;
 		pendingMapSeedRestore = false;
@@ -645,11 +647,24 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 		stageConsumed.Add(new IOSRunSaveConsumed { type = typeKey, qx = qx, qz = qz });
 	}
 
+	public static void TryRestorePendingMapFog(FullMap map)
+	{
+		if (map == null || pendingMapFogRestoreData == null) return;
+		if (map.RestoreFogState(pendingMapFogRestoreData))
+		{
+			Debug.Log("IOSRunSaveManager: deferred map exploration restore completed");
+			pendingMapFogRestoreData = null;
+		}
+	}
+
 	private static void ApplyWorldStateFromResume(IOSRunSaveData data)
 	{
 		try
 		{
-			FindAnyObjectByType<FullMap>()?.RestoreFogState(data);
+			// FullMap initializes its fog texture from the map-generation callback.
+			// Keep the snapshot pending until that texture exists instead of silently dropping it.
+			pendingMapFogRestoreData = data;
+			TryRestorePendingMapFog(FindAnyObjectByType<FullMap>());
 
 			// 1. Restore consumed interactables after verifying layout anchors match (safety net).
 			var all = FindObjectsByType<BaseInteractable>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
