@@ -1595,6 +1595,8 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 			// transient static selection. The menu reads preferences.selectedCharacter
 			// when it is recreated after a cold app launch.
 			preferences.selectedCharacter = charData.eCharacter;
+			// Ensure legacy/null preference dictionaries are initialized before direct assignment.
+			preferences.GetCharacterSkin(charData.eCharacter);
 			int skinIndex = data.skinIndex;
 			var availableSkins = DataManager.Instance.GetSkins(charData.eCharacter);
 			if (availableSkins != null && skinIndex >= 0 && skinIndex < availableSkins.Count)
