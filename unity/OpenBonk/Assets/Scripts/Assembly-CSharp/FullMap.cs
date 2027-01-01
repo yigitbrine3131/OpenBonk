@@ -114,6 +114,7 @@ public class FullMap : MonoBehaviour
 		fogTexture.Apply();
 		mapMaterial.SetTexture("_FogTex", fogTexture);
 		revealedIndices.Clear();
+		IOSRunSaveManager.TryRestorePendingMapFog(this);
 	}
 	private void Update()
 	{
