@@ -23,6 +23,7 @@ public class FullMap : MonoBehaviour
 	private bool[] visitedCords;
 	private HashSet<int> revealedIndices = new HashSet<int>();
 	private Vector3 lastPos;
+	public bool IsFogTextureReady => fogTexture != null && pixels != null && fullyRevealed != null && visitedCords != null;
 
 	private void Awake()
 	{
