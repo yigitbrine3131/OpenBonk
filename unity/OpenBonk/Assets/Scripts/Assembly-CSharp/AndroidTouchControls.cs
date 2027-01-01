@@ -170,10 +170,10 @@ internal sealed class AndroidTouchControls : MonoBehaviour
     private void CreateStick(RectTransform parent, string name, Vector2 position, bool rightAnchor)
     {
         var baseRect = CreateImage(parent, name, position, 245, rightAnchor, false);
-        baseRect.GetComponent<Image>().color = new Color(.105f, .073f, .047f, .56f);
+        baseRect.GetComponent<Image>().color = new Color(.075f, .052f, .034f, .42f);
         var baseImage = baseRect.GetComponent<Image>();
         var baseRim = baseRect.gameObject.AddComponent<UnityEngine.UI.Outline>();
-        baseRim.effectColor = new Color(.58f, .39f, .20f, .82f);
+        baseRim.effectColor = new Color(.34f, .23f, .13f, .48f);
         baseRim.effectDistance = new Vector2(2.5f, -2.5f);
         baseRim.useGraphicAlpha = true;
         var baseShadow = baseRect.gameObject.AddComponent<Shadow>();
@@ -181,9 +181,9 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         baseShadow.effectDistance = new Vector2(0f, -5f);
         var knob = CreateImage(baseRect, "Knob", Vector2.zero, 100, false, false);
         knob.anchorMin = knob.anchorMax = knob.pivot = new Vector2(.5f, .5f);
-        knob.GetComponent<Image>().color = new Color(.70f, .46f, .25f, .86f);
+        knob.GetComponent<Image>().color = new Color(.38f, .25f, .14f, .64f);
         var knobRim = knob.gameObject.AddComponent<UnityEngine.UI.Outline>();
-        knobRim.effectColor = new Color(.91f, .70f, .39f, .92f);
+        knobRim.effectColor = new Color(.56f, .39f, .22f, .58f);
         knobRim.effectDistance = new Vector2(1.5f, -1.5f);
         knobRim.useGraphicAlpha = true;
         knob.GetComponent<Image>().raycastTarget = false;
@@ -204,10 +204,10 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         insetObject.transform.SetAsFirstSibling();
         var insetImage = insetObject.GetComponent<Image>();
         insetImage.sprite = circle;
-        insetImage.color = new Color(.105f, .068f, .041f, .92f);
+        insetImage.color = new Color(.065f, .044f, .029f, .78f);
         insetImage.raycastTarget = false;
         var insetRim = insetObject.AddComponent<UnityEngine.UI.Outline>();
-        insetRim.effectColor = new Color(.40f, .27f, .15f, .9f);
+        insetRim.effectColor = new Color(.26f, .18f, .11f, .62f);
         insetRim.effectDistance = new Vector2(1.2f, -1.2f);
         insetRim.useGraphicAlpha = true;
 
@@ -219,12 +219,12 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         label.font = TMP_Settings.defaultFontAsset;
         label.fontSize = action == "Interact" ? 25 : 29;
         label.enableAutoSizing = true; label.fontSizeMin = 16; label.fontSizeMax = label.fontSize;
-        label.alignment = TextAlignmentOptions.Center; label.color = new Color(1f, .84f, .58f, 1f);
+        label.alignment = TextAlignmentOptions.Center; label.color = new Color(.82f, .69f, .48f, .86f);
         label.raycastTarget = false;
         var buttonImage = rect.GetComponent<Image>();
-        buttonImage.color = new Color(.24f, .15f, .09f, .76f);
+        buttonImage.color = new Color(.15f, .10f, .065f, .60f);
         var bronzeEdge = rect.gameObject.AddComponent<UnityEngine.UI.Outline>();
-        bronzeEdge.effectColor = new Color(.70f, .47f, .25f, .94f);
+        bronzeEdge.effectColor = new Color(.40f, .28f, .17f, .62f);
         bronzeEdge.effectDistance = new Vector2(2.2f, -2.2f);
         bronzeEdge.useGraphicAlpha = true;
         var depth = rect.gameObject.AddComponent<UnityEngine.UI.Shadow>();
@@ -369,7 +369,7 @@ internal sealed class AndroidTouchButton : MonoBehaviour, IPointerDownHandler, I
         bool xbox = AndroidControlText.XboxLabels;
         string glyph = action == "Pause" ? "II" : xbox ? AndroidControlText.TouchGlyph(action) : AndroidControlText.TouchAction(action);
         label.text = glyph ?? string.Empty;
-        label.color = new Color(.96f, .87f, .69f, 1f);
+        label.color = new Color(.78f, .66f, .47f, .82f);
         var background = GetComponent<Image>();
         if (background != null) background.color = ButtonColor(action, xbox);
     }
@@ -380,16 +380,16 @@ internal sealed class AndroidTouchButton : MonoBehaviour, IPointerDownHandler, I
         // not unrelated bright arcade colours.
         if (string.Equals(action, "Jump", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(action, "Jump Bhop", StringComparison.OrdinalIgnoreCase))
-            return new Color(.31f, .22f, .13f, .82f);
+            return new Color(.20f, .14f, .085f, .64f);
         if (string.Equals(action, "Slide", StringComparison.OrdinalIgnoreCase))
-            return new Color(.24f, .16f, .105f, .80f);
+            return new Color(.16f, .105f, .067f, .62f);
         if (string.Equals(action, "Interact", StringComparison.OrdinalIgnoreCase))
-            return new Color(.35f, .25f, .14f, .84f);
+            return new Color(.22f, .15f, .085f, .66f);
         if (string.Equals(action, "Aim", StringComparison.OrdinalIgnoreCase))
-            return new Color(.40f, .29f, .16f, .84f);
+            return new Color(.25f, .18f, .10f, .66f);
         if (string.Equals(action, "MapOverlay", StringComparison.OrdinalIgnoreCase))
-            return new Color(.18f, .13f, .085f, .70f);
-        return new Color(.22f, .16f, .105f, .78f);
+            return new Color(.12f, .085f, .055f, .56f);
+        return new Color(.14f, .10f, .065f, .60f);
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -611,7 +611,7 @@ internal sealed class AndroidTouchLayoutTarget : MonoBehaviour, IPointerDownHand
     internal AndroidTouchButton Button { get; private set; }
     internal float Scale => ((RectTransform)transform).localScale.x;
     internal bool Visible => PlayerPrefs.GetInt(prefix + "visible", 1) != 0;
-    internal float Opacity => Mathf.Clamp(PlayerPrefs.GetFloat(prefix + "opacity", 1), .1f, 1f);
+    internal float Opacity => Mathf.Clamp(PlayerPrefs.GetFloat(prefix + "opacity", .62f), .03f, 1f);
     private CanvasGroup canvasGroup;
     private UnityEngine.UI.Outline selectionOutline;
     private AndroidTouchLayoutEditor editor;
@@ -658,7 +658,7 @@ internal sealed class AndroidTouchLayoutTarget : MonoBehaviour, IPointerDownHand
         if (selectionOutline != null) selectionOutline.enabled = AndroidTouchLayoutEditor.Editing && editor.IsSelected(this);
     }
     internal void SetVisible(bool value) { PlayerPrefs.SetInt(prefix + "visible", value ? 1 : 0); UpdateAppearance(); }
-    internal void SetOpacity(float value) { PlayerPrefs.SetFloat(prefix + "opacity", Mathf.Clamp(value, .1f, 1f)); UpdateAppearance(); }
+    internal void SetOpacity(float value) { PlayerPrefs.SetFloat(prefix + "opacity", Mathf.Clamp(value, .03f, 1f)); UpdateAppearance(); }
     internal void CopyToProfile(string slot)
     {
         string dst = slot + Id + ".";
