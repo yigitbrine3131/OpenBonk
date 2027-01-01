@@ -4,6 +4,7 @@ using Assets.Scripts.Saves___Serialization.SaveFiles;
 
 public class GoldCounter : MonoBehaviour
 {
+	private static readonly Color CounterTextColor = new Color(0.91f, 0.84f, 0.73f, 1f);
 	public TextMeshProUGUI t_silver;
 
 	private void Start()
@@ -20,6 +21,7 @@ public class GoldCounter : MonoBehaviour
 	private void Refresh(int delta)
 	{
 		t_silver.text = $"<sprite name=silver> {SaveManager.Instance.progression.silver:N0}";
+		t_silver.color = CounterTextColor;
 		t_silver.transform.localScale = Vector3.one * 1.6f;
 	}
 
