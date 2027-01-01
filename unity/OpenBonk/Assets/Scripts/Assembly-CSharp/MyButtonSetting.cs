@@ -28,7 +28,7 @@ public class MyButtonSetting : MyButton
 
 	public override void StartHover()
 	{
-		if (background != null) background.color = hoverColor;
+		if (background != null) background.color = new Color(.25f, .19f, .12f, .88f);
 		isHovering = true;
 		ResetCooldown();
 		ResetCanUseHorizontalTime();
@@ -42,7 +42,7 @@ public class MyButtonSetting : MyButton
 
 	public override void StopHover()
 	{
-		if (background != null) background.color = defaultColor;
+		if (background != null) background.color = new Color(.14f, .12f, .085f, .78f);
 		isHovering = false;
 		A_StopHover?.Invoke();
 	}
