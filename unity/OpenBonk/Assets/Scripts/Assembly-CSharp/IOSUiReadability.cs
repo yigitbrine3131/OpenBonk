@@ -44,7 +44,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
 
     // A14-focused profile: restore a modest real-time shadow pass while keeping
     // MSAA disabled (the previous MSAA path could produce purple frames on Metal).
-    // One hard-shadow cascade and a short distance limit bound the GPU cost.
+    // Two cascades extend readable shadows into the visible world while keeping the A14 GPU budget bounded.
     private static void ApplyIOSGraphicsProfile()
     {
         QualitySettings.vSyncCount = 0;
@@ -53,8 +53,8 @@ internal sealed class IOSUiReadability : MonoBehaviour
         // types, which otherwise bind these assignments to incompatible enum definitions.
         QualitySettings.shadows = UnityEngine.ShadowQuality.All;
         QualitySettings.shadowResolution = UnityEngine.ShadowResolution.Medium;
-        QualitySettings.shadowCascades = 1;
-        QualitySettings.shadowDistance = 36f;
+        QualitySettings.shadowCascades = 2;
+        QualitySettings.shadowDistance = 80f;
         QualitySettings.lodBias = 1.05f;
         QualitySettings.maximumLODLevel = 0;
         QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
@@ -238,6 +238,8 @@ internal sealed class IOSUiReadability : MonoBehaviour
             {
                 // GeneratedMap nests the actual gameplay canvas under GameUI/GameUI.
                 Transform inner = root.transform.Find("GameUI") ?? root.transform;
+                // Theme the complete gameplay canvas, including pause/options/windows, not only HUD subtrees.
+                ApplyMegabonkHudTheme(inner);
 
                 Transform hud = inner.Find("HUD");
                 if (hud is RectTransform hudRt)
@@ -280,6 +282,9 @@ internal sealed class IOSUiReadability : MonoBehaviour
             }
             else if (!isGameplay && root.name == "UI")
             {
+                // Apply the same walnut/bronze palette to the complete menu canvas:
+                // main menu, character/skin selection, settings, inventory and dialogs.
+                ApplyMegabonkHudTheme(root.transform);
                 Transform tabs = root.transform.Find("Tabs");
                 if (tabs is RectTransform tabsRt) RegisterSafeAreaTarget(tabsRt);
             }
