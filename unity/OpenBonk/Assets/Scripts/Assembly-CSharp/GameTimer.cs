@@ -16,6 +16,8 @@ public class GameTimer : MonoBehaviour
 
 	private bool isRed;
 
+	private static readonly Color TimerTextColor = new Color(0.91f, 0.84f, 0.73f, 1f);
+
 	private ChallengeModifierSpeedrun speedrunModifier;
 
 	private int lastRunMinutes;
@@ -29,8 +31,16 @@ public class GameTimer : MonoBehaviour
 	private void Start()
 	{
 		if (t_timerStage != null) fontSizeDefault = t_timerStage.fontSize;
+		ApplyTimerTextColor();
 		lastRunMinutes = lastRunSeconds = lastStageMinutes = lastStageSeconds = -1;
 		UpdateTimers();
+	}
+
+	private void ApplyTimerTextColor()
+	{
+		if (t_timerRun != null) t_timerRun.color = TimerTextColor;
+		if (t_timerStage != null) t_timerStage.color = TimerTextColor;
+		if (t_timerSpeedrun != null) t_timerSpeedrun.color = TimerTextColor;
 	}
 
 	private void FixedUpdate()
@@ -47,7 +57,8 @@ public class GameTimer : MonoBehaviour
 		if (game.isCrypt)
 		{
 			if (!game.isDungeonTimerStarted) { t_timerStage.text = string.Empty; return; }
-			if (!isRed) { isRed = true; t_timerStage.color = Color.red; t_timerStage.fontSize = 50f; }
+			if (!isRed) { isRed = true; t_timerStage.fontSize = 50f; }
+			t_timerStage.color = TimerTextColor;
 			float remaining = Mathf.Clamp(game.dungeonTimeToComplete - MyTime.cryptTimer, 0f, game.dungeonTimeToComplete);
 			UpdateTimer(remaining, t_timerStage, true, ref lastStageMinutes, ref lastStageSeconds, true);
 			return;
@@ -55,12 +66,13 @@ public class GameTimer : MonoBehaviour
 		float stageTime;
 		if (manager.IsFinalSwarm())
 		{
-			if (!isRed) { isRed = true; t_timerStage.color = Color.red; }
+			if (!isRed) { isRed = true; }
+			t_timerStage.color = TimerTextColor;
 			stageTime = MyTime.finalSwarmTimer;
 		}
 		else
 		{
-			if (isRed) { isRed = false; t_timerStage.color = Color.white; }
+			if (isRed) { isRed = false; t_timerStage.color = TimerTextColor; }
 			float maximum = game.GetStageTimeMax();
 			stageTime = Mathf.Clamp(maximum - MyTime.stageTimer, 0f, maximum);
 		}
