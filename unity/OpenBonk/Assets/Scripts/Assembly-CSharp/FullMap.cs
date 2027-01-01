@@ -55,11 +55,11 @@ public class FullMap : MonoBehaviour
 		foreach (int index in revealedIndices) data.mapFogQueuedIndices.Add(index);
 	}
 
-	public void RestoreFogState(IOSRunSaveData data)
+	public bool RestoreFogState(IOSRunSaveData data)
 	{
-		if (data == null || fogTexture == null || pixels == null || fullyRevealed == null || visitedCords == null) return;
-		if (data.mapFogTextureSize != textureSize || data.mapFogPixels == null || data.mapFogPixels.Count != pixels.Length) return;
-		if (Mathf.Abs(data.mapFogWorldSize - worldSize) > 0.1f) return;
+		if (data == null || fogTexture == null || pixels == null || fullyRevealed == null || visitedCords == null) return false;
+		if (data.mapFogTextureSize != textureSize || data.mapFogPixels == null || data.mapFogPixels.Count != pixels.Length) return false;
+		if (Mathf.Abs(data.mapFogWorldSize - worldSize) > 0.1f) return false;
 		for (int i = 0; i < pixels.Length; i++)
 		{
 			byte value = (byte)Mathf.Clamp(data.mapFogPixels[i], 0, 255);
@@ -91,6 +91,7 @@ public class FullMap : MonoBehaviour
 		if (mapMaterial != null) mapMaterial.SetTexture("_FogTex", fogTexture);
 		lastPos = MyPlayer.Instance != null ? MyPlayer.Instance.transform.position : Vector3.zero;
 		Debug.Log($"FullMap: restored exploration state ({revealedIndices.Count} queued cells)");
+		return true;
 	}
 
 	private void OnGenerationComplete()
