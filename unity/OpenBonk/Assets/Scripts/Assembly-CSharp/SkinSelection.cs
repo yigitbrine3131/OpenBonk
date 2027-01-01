@@ -61,7 +61,14 @@ public class SkinSelection : MonoBehaviour
 	{
 		currentlySelected = index;
 		if (MyAchievements.IsPurchased(containers[index].skin))
-			SaveManager.Instance.config.preferences.characterSkins[character] = index;
+		{
+			var preferences = SaveManager.Instance.config.preferences;
+			if (preferences.GetCharacterSkin(character) != index)
+			{
+				preferences.characterSkins[character] = index;
+				SaveManager.Instance.SaveConfig();
+			}
+		}
 		if (previousSelected != null) previousSelected.SetSelected(false);
 		containers[index].SetSelected(true);
 		previousSelected = containers[index];

@@ -103,6 +103,7 @@ jobs:
           password: ${{ secrets.UNITY_PASSWORD }}
 
       - name: Download private game archive (user-provided copy)
+        id: game-archive
         env:
           EXPORT_URL: ${{ secrets.MEGABONK_ARCHIVE_URL }}
         run: |
@@ -111,7 +112,9 @@ jobs:
           "$RUNNER_TEMP/gdown-venv/bin/pip" install --disable-pip-version-check --no-cache-dir "gdown==5.2.0"
           "$RUNNER_TEMP/gdown-venv/bin/gdown" --fuzzy "$EXPORT_URL" -O "$RUNNER_TEMP/megabonk-game.zip"
           test -s "$RUNNER_TEMP/megabonk-game.zip"
-          shasum -a 256 "$RUNNER_TEMP/megabonk-game.zip"
+          ARCHIVE_SHA256="$(shasum -a 256 "$RUNNER_TEMP/megabonk-game.zip" | awk '{print $1}')"
+          echo "sha256=$ARCHIVE_SHA256" >> "$GITHUB_OUTPUT"
+          echo "Game archive SHA-256: $ARCHIVE_SHA256"
           mkdir -p "$RUNNER_TEMP/megabonk-game"
           ditto -x -k "$RUNNER_TEMP/megabonk-game.zip" "$RUNNER_TEMP/megabonk-game"
           GAME_DATA="$(find "$RUNNER_TEMP/megabonk-game" -type d -name Megabonk_Data -print -quit)"
@@ -122,13 +125,22 @@ jobs:
           GAME_DIR="$(dirname "$GAME_DATA")"
           echo "GAME_DIR=$GAME_DIR" >> "$GITHUB_ENV"
 
+      - name: Restore AssetRipper Unity project export cache
+        id: assetripper-project-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/assetripper-export
+          key: assetripper-project-v2-${{ runner.os }}-2.1.0-${{ steps.game-archive.outputs.sha256 }}
+
       - name: Restore AssetRipper 2.1.0 download cache
+        if: steps.assetripper-project-cache.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/assetripper.tar.xz
           key: assetripper-2.1.0-macos-x64-${{ runner.os }}
 
       - name: Install AssetRipper 2.1.0 (macOS x86_64)
+        if: steps.assetripper-project-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           if [ ! -s "$RUNNER_TEMP/assetripper.tar.xz" ]; then
@@ -148,6 +160,7 @@ jobs:
           echo "ASSETRIPPER=$ASSETRIPPER" >> "$GITHUB_ENV"
 
       - name: Export Unity project with AssetRipper
+        if: steps.assetripper-project-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           "$ASSETRIPPER" --port 8765 --headless --log > "$RUNNER_TEMP/assetripper-console.log" 2>&1 &
@@ -180,6 +193,14 @@ jobs:
           if [ -z "$PROJECT_SETTINGS" ] || [ ! -f "$PROJECT_SETTINGS/ProjectVersion.txt" ]; then
             echo "::error::AssetRipper did not produce a complete Unity project."
             cat "$RUNNER_TEMP/assetripper-console.log"
+            exit 1
+          fi
+      - name: Resolve cached or freshly exported Unity project
+        run: |
+          set -euo pipefail
+          PROJECT_SETTINGS="$(find "$RUNNER_TEMP/assetripper-export" -type d -name ProjectSettings -print -quit)"
+          if [ -z "$PROJECT_SETTINGS" ] || [ ! -f "$PROJECT_SETTINGS/ProjectVersion.txt" ]; then
+            echo "::error::Cached/exported AssetRipper project is incomplete."
             exit 1
           fi
           echo "BASE_PROJECT=$(dirname "$PROJECT_SETTINGS")" >> "$GITHUB_ENV"

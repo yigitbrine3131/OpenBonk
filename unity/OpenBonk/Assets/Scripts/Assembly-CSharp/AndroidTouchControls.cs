@@ -195,6 +195,22 @@ internal sealed class AndroidTouchControls : MonoBehaviour
     private AndroidTouchButton CreateButton(RectTransform parent, string action, Vector2 position, float size, bool top = false)
     {
         var rect = CreateImage(parent, action, position, size, true, top);
+        var insetObject = new GameObject("Inset bronze plate", typeof(RectTransform), typeof(Image));
+        var insetRect = insetObject.GetComponent<RectTransform>();
+        insetRect.SetParent(rect, false);
+        insetRect.anchorMin = Vector2.zero; insetRect.anchorMax = Vector2.one;
+        insetRect.offsetMin = new Vector2(9f, 9f); insetRect.offsetMax = new Vector2(-9f, -9f);
+        insetRect.localScale = Vector3.one * .86f;
+        insetObject.transform.SetAsFirstSibling();
+        var insetImage = insetObject.GetComponent<Image>();
+        insetImage.sprite = circle;
+        insetImage.color = new Color(.105f, .068f, .041f, .92f);
+        insetImage.raycastTarget = false;
+        var insetRim = insetObject.AddComponent<UnityEngine.UI.Outline>();
+        insetRim.effectColor = new Color(.40f, .27f, .15f, .9f);
+        insetRim.effectDistance = new Vector2(1.2f, -1.2f);
+        insetRim.useGraphicAlpha = true;
+
         var labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
         var labelRect = labelObject.GetComponent<RectTransform>();
         labelRect.SetParent(rect, false); labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;

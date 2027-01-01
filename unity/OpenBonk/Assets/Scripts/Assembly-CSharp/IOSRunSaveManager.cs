@@ -97,9 +97,16 @@ public class IOSRunSaveCrowdGroup
 [Serializable]
 public class IOSRunSaveData
 {
-	public int version = 4;
+	public int version = 5;
 	public string savedAtUtc;
 	public int character;
+	public int skinIndex = -1;
+	public int mapFogTextureSize;
+	public float mapFogWorldSize;
+	public List<int> mapFogPixels = new List<int>();
+	public List<int> mapFogFullyRevealed = new List<int>();
+	public List<int> mapFogVisited = new List<int>();
+	public List<int> mapFogQueuedIndices = new List<int>();
 	public int map;
 	public int mapTierIndex;
 	public int stageIndex;
@@ -642,6 +649,8 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 	{
 		try
 		{
+			FindAnyObjectByType<FullMap>()?.RestoreFogState(data);
+
 			// 1. Restore consumed interactables after verifying layout anchors match (safety net).
 			var all = FindObjectsByType<BaseInteractable>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 			bool layoutValid = AreLayoutAnchorsValid(data, all);
@@ -1012,9 +1021,10 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 
 			var data = new IOSRunSaveData
 			{
-				version = 4,
+				version = 5,
 				savedAtUtc = DateTime.UtcNow.ToString("o"),
 				character = (int)player.character,
+				skinIndex = SaveManager.Instance?.config?.preferences != null ? SaveManager.Instance.config.preferences.GetCharacterSkin(player.character) : -1,
 				map = (int)MapController.currentMap.eMap,
 				mapTierIndex = MapController.runConfig.mapTierIndex,
 				stageIndex = MapController.index,
@@ -1073,6 +1083,8 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 					? EnemyManager.Instance.summonerController.ExportMinibossPool()
 					: new List<int>()
 			};
+
+			FindAnyObjectByType<FullMap>()?.ExportFogState(data);
 
 			if (EnemyManager.Instance?.summonerController != null &&
 				EnemyManager.Instance.summonerController.TryExportMidStageSwarm(out float swarmRem, out List<int> swarmEnemyIds))
@@ -1561,6 +1573,15 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 			runConfig.stageData = mapData.stages[Mathf.Clamp(data.stageIndex, 0, mapData.stages.Length - 1)];
 
 		CharacterMenu.selectedCharacter = charData.eCharacter;
+		if (data.skinIndex >= 0 && SaveManager.Instance?.config?.preferences != null)
+		{
+			var availableSkins = DataManager.Instance.GetSkins(charData.eCharacter);
+			if (availableSkins != null && data.skinIndex < availableSkins.Count)
+			{
+				SaveManager.Instance.config.preferences.characterSkins[charData.eCharacter] = data.skinIndex;
+				SaveManager.Instance.SaveConfig();
+			}
+		}
 
 		// Arm independent restore flags so Awake/Start order differences between tiled
 		// maps (MapGenerationController.Awake -> Spawn) and procedural maps (yield -> Start)
