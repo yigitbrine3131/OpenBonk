@@ -306,3 +306,5 @@ jobs:
             ${{ runner.temp }}/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+# Build trigger: package the latest ios-port source changes.
