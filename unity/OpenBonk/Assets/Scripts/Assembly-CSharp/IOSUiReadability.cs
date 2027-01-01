@@ -410,9 +410,9 @@ internal sealed class IOSUiReadability : MonoBehaviour
                     // Add a lightweight bronze edge to actual HUD panel surfaces.
                     if (ContainsAny(name, "panel", "plate", "barouter", "backing"))
                     {
-                        Outline outline = graphic.GetComponent<Outline>();
+                        UnityEngine.UI.Outline outline = graphic.GetComponent<UnityEngine.UI.Outline>();
                         if (outline == null)
-                            outline = graphic.gameObject.AddComponent<Outline>();
+                            outline = graphic.gameObject.AddComponent<UnityEngine.UI.Outline>();
 
                         outline.effectColor = new Color(0.58f, 0.38f, 0.20f, 0.88f);
                         outline.effectDistance = new Vector2(1.25f, -1.25f);
@@ -420,9 +420,9 @@ internal sealed class IOSUiReadability : MonoBehaviour
 
                         // Subtle depth for parchment/bronze HUD plates without
                         // adding another texture or an expensive material pass.
-                        Shadow depth = graphic.GetComponent<Shadow>();
+                        UnityEngine.UI.Shadow depth = graphic.GetComponent<UnityEngine.UI.Shadow>();
                         if (depth == null)
-                            depth = graphic.gameObject.AddComponent<Shadow>();
+                            depth = graphic.gameObject.AddComponent<UnityEngine.UI.Shadow>();
                         depth.effectColor = new Color(0.012f, 0.008f, 0.004f, 0.42f);
                         depth.effectDistance = new Vector2(0f, -2.5f);
                         depth.useGraphicAlpha = true;
