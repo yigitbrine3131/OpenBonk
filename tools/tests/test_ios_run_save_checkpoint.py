@@ -14,6 +14,28 @@ class IOSRunSaveCheckpointTests(unittest.TestCase):
         self.assertIn("File.Move(path, backup);", source)
         self.assertIn("File.Move(backup, path);", source)
 
+    def test_map_fog_restore_waits_for_full_map_texture_initialization(self):
+        manager = Path(
+            "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/IOSRunSaveManager.cs"
+        ).read_text(encoding="utf-8")
+        full_map = Path(
+            "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/FullMap.cs"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("pendingMapFogRestoreData = data;", manager)
+        self.assertIn("TryRestorePendingMapFog(FindAnyObjectByType<FullMap>());", manager)
+        self.assertIn("IOSRunSaveManager.TryRestorePendingMapFog(this);", full_map)
+        self.assertIn("public bool RestoreFogState(IOSRunSaveData data)", full_map)
+
+    def test_continue_restores_character_selection_preference(self):
+        source = Path(
+            "unity/OpenBonk/Assets/Scripts/Assembly-CSharp/IOSRunSaveManager.cs"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("preferences.selectedCharacter = charData.eCharacter;", source)
+        self.assertIn("preferences.characterSkins[charData.eCharacter] = skinIndex;", source)
+        self.assertIn("SaveManager.Instance.SaveConfig();", source)
+
     def test_managed_controller_imports_match_native_exports(self):
         import re
 
