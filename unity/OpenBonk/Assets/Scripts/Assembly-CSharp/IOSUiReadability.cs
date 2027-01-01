@@ -417,6 +417,15 @@ internal sealed class IOSUiReadability : MonoBehaviour
                         outline.effectColor = new Color(0.58f, 0.38f, 0.20f, 0.88f);
                         outline.effectDistance = new Vector2(1.25f, -1.25f);
                         outline.useGraphicAlpha = true;
+
+                        // Subtle depth for parchment/bronze HUD plates without
+                        // adding another texture or an expensive material pass.
+                        Shadow depth = graphic.GetComponent<Shadow>();
+                        if (depth == null)
+                            depth = graphic.gameObject.AddComponent<Shadow>();
+                        depth.effectColor = new Color(0.012f, 0.008f, 0.004f, 0.42f);
+                        depth.effectDistance = new Vector2(0f, -2.5f);
+                        depth.useGraphicAlpha = true;
                     }
 
                     themedIds.Add(id);
