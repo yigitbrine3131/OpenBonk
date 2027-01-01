@@ -170,10 +170,22 @@ internal sealed class AndroidTouchControls : MonoBehaviour
     private void CreateStick(RectTransform parent, string name, Vector2 position, bool rightAnchor)
     {
         var baseRect = CreateImage(parent, name, position, 245, rightAnchor, false);
-        baseRect.GetComponent<Image>().color = new Color(.20f, .12f, .075f, .72f);
+        baseRect.GetComponent<Image>().color = new Color(.105f, .073f, .047f, .56f);
+        var baseImage = baseRect.GetComponent<Image>();
+        var baseRim = baseRect.gameObject.AddComponent<Outline>();
+        baseRim.effectColor = new Color(.58f, .39f, .20f, .82f);
+        baseRim.effectDistance = new Vector2(2.5f, -2.5f);
+        baseRim.useGraphicAlpha = true;
+        var baseShadow = baseRect.gameObject.AddComponent<Shadow>();
+        baseShadow.effectColor = new Color(.015f, .010f, .006f, .48f);
+        baseShadow.effectDistance = new Vector2(0f, -5f);
         var knob = CreateImage(baseRect, "Knob", Vector2.zero, 100, false, false);
         knob.anchorMin = knob.anchorMax = knob.pivot = new Vector2(.5f, .5f);
-        knob.GetComponent<Image>().color = new Color(.78f, .48f, .22f, .72f);
+        knob.GetComponent<Image>().color = new Color(.70f, .46f, .25f, .86f);
+        var knobRim = knob.gameObject.AddComponent<Outline>();
+        knobRim.effectColor = new Color(.91f, .70f, .39f, .92f);
+        knobRim.effectDistance = new Vector2(1.5f, -1.5f);
+        knobRim.useGraphicAlpha = true;
         knob.GetComponent<Image>().raycastTarget = false;
         var stick = baseRect.gameObject.AddComponent<AndroidTouchStick>();
         stick.look = name == "Look";
@@ -196,9 +208,12 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         var buttonImage = rect.GetComponent<Image>();
         buttonImage.color = new Color(.24f, .15f, .09f, .76f);
         var bronzeEdge = rect.gameObject.AddComponent<UnityEngine.UI.Outline>();
-        bronzeEdge.effectColor = new Color(.82f, .52f, .24f, .88f);
-        bronzeEdge.effectDistance = new Vector2(2f, -2f);
+        bronzeEdge.effectColor = new Color(.70f, .47f, .25f, .94f);
+        bronzeEdge.effectDistance = new Vector2(2.2f, -2.2f);
         bronzeEdge.useGraphicAlpha = true;
+        var depth = rect.gameObject.AddComponent<UnityEngine.UI.Shadow>();
+        depth.effectColor = new Color(.012f, .008f, .004f, .52f);
+        depth.effectDistance = new Vector2(0f, -4f);
         var button = rect.gameObject.AddComponent<AndroidTouchButton>();
         button.action = action; button.label = label; button.ghost = action == "MapOverlay";
         button.RefreshLabel();
@@ -310,6 +325,19 @@ internal sealed class AndroidTouchButton : MonoBehaviour, IPointerDownHandler, I
     internal bool ghost;
     private int pointer = int.MinValue;
 
+    private Vector3 restingScale = Vector3.one;
+
+    private void Awake()
+    {
+        restingScale = transform.localScale;
+    }
+
+    private void Update()
+    {
+        Vector3 target = pointer != int.MinValue ? restingScale * 0.94f : restingScale;
+        transform.localScale = Vector3.Lerp(transform.localScale, target, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+    }
+
     internal void RefreshLabel()
     {
         bool editing = AndroidTouchLayoutEditor.Editing;
@@ -325,20 +353,27 @@ internal sealed class AndroidTouchButton : MonoBehaviour, IPointerDownHandler, I
         bool xbox = AndroidControlText.XboxLabels;
         string glyph = action == "Pause" ? "II" : xbox ? AndroidControlText.TouchGlyph(action) : AndroidControlText.TouchAction(action);
         label.text = glyph ?? string.Empty;
-        label.color = xbox && action == "Aim" ? new Color(.12f, .10f, .02f, 1f) : new Color(.96f, .97f, .90f, 1f);
+        label.color = new Color(.96f, .87f, .69f, 1f);
         var background = GetComponent<Image>();
         if (background != null) background.color = ButtonColor(action, xbox);
     }
 
     private static Color ButtonColor(string action, bool xbox)
     {
-        if (!xbox) return action == "Interact" ? new Color(.20f, .41f, .45f, .72f) : new Color(.10f, .15f, .17f, .64f);
-        if (string.Equals(action, "Jump", StringComparison.OrdinalIgnoreCase) || string.Equals(action, "Jump Bhop", StringComparison.OrdinalIgnoreCase)) return new Color(.28f, .60f, .24f, .72f);
-        if (string.Equals(action, "Slide", StringComparison.OrdinalIgnoreCase)) return new Color(.70f, .18f, .20f, .72f);
-        if (string.Equals(action, "Interact", StringComparison.OrdinalIgnoreCase)) return new Color(.16f, .42f, .70f, .72f);
-        if (string.Equals(action, "Aim", StringComparison.OrdinalIgnoreCase)) return new Color(.86f, .68f, .12f, .78f);
-        if (string.Equals(action, "MapOverlay", StringComparison.OrdinalIgnoreCase)) return new Color(.18f, .22f, .26f, .72f);
-        return new Color(.10f, .15f, .17f, .64f);
+        // One coherent worn-bronze palette; action identity comes from the glyph,
+        // not unrelated bright arcade colours.
+        if (string.Equals(action, "Jump", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(action, "Jump Bhop", StringComparison.OrdinalIgnoreCase))
+            return new Color(.31f, .22f, .13f, .82f);
+        if (string.Equals(action, "Slide", StringComparison.OrdinalIgnoreCase))
+            return new Color(.24f, .16f, .105f, .80f);
+        if (string.Equals(action, "Interact", StringComparison.OrdinalIgnoreCase))
+            return new Color(.35f, .25f, .14f, .84f);
+        if (string.Equals(action, "Aim", StringComparison.OrdinalIgnoreCase))
+            return new Color(.40f, .29f, .16f, .84f);
+        if (string.Equals(action, "MapOverlay", StringComparison.OrdinalIgnoreCase))
+            return new Color(.18f, .13f, .085f, .70f);
+        return new Color(.22f, .16f, .105f, .78f);
     }
 
     public void OnPointerDown(PointerEventData eventData)
