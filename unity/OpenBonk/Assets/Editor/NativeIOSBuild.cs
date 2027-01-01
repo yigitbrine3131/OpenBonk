@@ -180,6 +180,8 @@ public static class NativeIOSBuild
 
 		bool isSimulator = string.Equals(Environment.GetEnvironmentVariable("OPENBONK_IOS_SDK"), "simulator", StringComparison.OrdinalIgnoreCase);
 
+		// Launch directly into OpenBonk without the Unity-branded splash animation.
+		PlayerSettings.SplashScreen.show = false;
 		PlayerSettings.productName = "Megabonk";
 		PlayerSettings.SetApplicationIdentifier(targetGroup, RuntimeBundleId());
 		PlayerSettings.SetScriptingBackend(targetGroup, ScriptingImplementation.IL2CPP);
