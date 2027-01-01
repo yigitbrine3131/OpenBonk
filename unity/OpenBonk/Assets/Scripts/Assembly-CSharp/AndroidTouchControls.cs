@@ -172,7 +172,7 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         var baseRect = CreateImage(parent, name, position, 245, rightAnchor, false);
         baseRect.GetComponent<Image>().color = new Color(.105f, .073f, .047f, .56f);
         var baseImage = baseRect.GetComponent<Image>();
-        var baseRim = baseRect.gameObject.AddComponent<Outline>();
+        var baseRim = baseRect.gameObject.AddComponent<UnityEngine.UI.Outline>();
         baseRim.effectColor = new Color(.58f, .39f, .20f, .82f);
         baseRim.effectDistance = new Vector2(2.5f, -2.5f);
         baseRim.useGraphicAlpha = true;
@@ -182,7 +182,7 @@ internal sealed class AndroidTouchControls : MonoBehaviour
         var knob = CreateImage(baseRect, "Knob", Vector2.zero, 100, false, false);
         knob.anchorMin = knob.anchorMax = knob.pivot = new Vector2(.5f, .5f);
         knob.GetComponent<Image>().color = new Color(.70f, .46f, .25f, .86f);
-        var knobRim = knob.gameObject.AddComponent<Outline>();
+        var knobRim = knob.gameObject.AddComponent<UnityEngine.UI.Outline>();
         knobRim.effectColor = new Color(.91f, .70f, .39f, .92f);
         knobRim.effectDistance = new Vector2(1.5f, -1.5f);
         knobRim.useGraphicAlpha = true;
