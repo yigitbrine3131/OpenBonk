@@ -655,6 +655,14 @@ public sealed class IOSRunSaveManager : MonoBehaviour
 			Debug.Log("IOSRunSaveManager: deferred map exploration restore completed");
 			pendingMapFogRestoreData = null;
 		}
+		else if (map.IsFogTextureReady)
+		{
+			// The map is initialized but the snapshot belongs to a different map
+			// or an older/incomplete format. Discard it rather than applying it
+			// later to an unrelated run.
+			Debug.LogWarning("IOSRunSaveManager: saved map exploration data does not match the generated map; ignoring it.");
+			pendingMapFogRestoreData = null;
+		}
 	}
 
 	private static void ApplyWorldStateFromResume(IOSRunSaveData data)
