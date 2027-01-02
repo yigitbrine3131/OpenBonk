@@ -504,7 +504,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
         float min = Mathf.Min(color.r, Mathf.Min(color.g, color.b));
         // Include both dark and light neutral labels, but leave saturated gameplay
         // states, rarity colors, health warnings and item artwork unchanged.
-        return (max - min) < 0.20f && max < 0.94f;
+        return (max - min) < 0.20f;
     }
 
     private void BoostPopupWindow(Transform panel, float scale, bool skipActionBadges)
