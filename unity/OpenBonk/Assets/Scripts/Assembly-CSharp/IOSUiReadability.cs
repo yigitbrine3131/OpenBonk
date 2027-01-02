@@ -28,6 +28,8 @@ internal sealed class IOSUiReadability : MonoBehaviour
     private readonly List<RectTransform> fullWidthOverrides = new List<RectTransform>();
     private readonly HashSet<int> boostedIds = new HashSet<int>();
     private readonly HashSet<int> themedIds = new HashSet<int>();
+    private readonly HashSet<int> chestThemedIds = new HashSet<int>();
+    private float nextThemeScan;
     private GameObject graceIndicatorRoot;
     private RectTransform graceFillRect;
     private TextMeshProUGUI graceLabel;
@@ -119,6 +121,8 @@ internal sealed class IOSUiReadability : MonoBehaviour
         fullWidthOverrides.Clear();
         boostedIds.Clear();
         themedIds.Clear();
+        chestThemedIds.Clear();
+        nextThemeScan = 0f;
         graceIndicatorRoot = null;
         graceFillRect = null;
         graceLabel = null;
@@ -135,6 +139,12 @@ internal sealed class IOSUiReadability : MonoBehaviour
             ApplySafeArea();
         }
         UpdateGraceIndicator();
+        if (Time.unscaledTime >= nextThemeScan)
+        {
+            nextThemeScan = Time.unscaledTime + 1.5f;
+            ApplyThemeToAllCanvases();
+            ApplyWorldChestTheme(SceneManager.GetActiveScene());
+        }
     }
 
     private void UpdateGraceIndicator()
@@ -300,6 +310,59 @@ internal sealed class IOSUiReadability : MonoBehaviour
         }
 
         ApplySafeArea();
+        ApplyThemeToAllCanvases();
+        ApplyWorldChestTheme(scene);
+    }
+
+    private void ApplyThemeToAllCanvases()
+    {
+        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (canvas == null || canvas.gameObject.name == "InteractText") continue;
+            ApplyMegabonkHudTheme(canvas.transform);
+        }
+    }
+
+    private void ApplyWorldChestTheme(Scene scene)
+    {
+        if (!scene.IsValid()) return;
+        const float darken = 0.72f;
+        int baseColorId = Shader.PropertyToID("_BaseColor");
+        int colorId = Shader.PropertyToID("_Color");
+        var block = new MaterialPropertyBlock();
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (Transform node in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (node == null || !ContainsAny(node.name.ToLowerInvariant(), "chest", "treasure")) continue;
+                foreach (Renderer renderer in node.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (renderer == null) continue;
+                    Material[] materials = renderer.sharedMaterials;
+                    for (int i = 0; i < materials.Length; i++)
+                    {
+                        Material material = materials[i];
+                        if (material == null) continue;
+                        int key = unchecked(renderer.GetInstanceID() * 397 ^ i);
+                        if (chestThemedIds.Contains(key)) continue;
+                        renderer.GetPropertyBlock(block, i);
+                        if (material.HasProperty(baseColorId))
+                        {
+                            Color source = material.GetColor(baseColorId);
+                            block.SetColor(baseColorId, new Color(source.r * darken, source.g * darken, source.b * darken, source.a));
+                        }
+                        if (material.HasProperty(colorId))
+                        {
+                            Color source = material.GetColor(colorId);
+                            block.SetColor(colorId, new Color(source.r * darken, source.g * darken, source.b * darken, source.a));
+                        }
+                        renderer.SetPropertyBlock(block, i);
+                        block.Clear();
+                        chestThemedIds.Add(key);
+                    }
+                }
+            }
+        }
     }
 
     private void RegisterSafeAreaTarget(RectTransform rt)
@@ -380,8 +443,8 @@ internal sealed class IOSUiReadability : MonoBehaviour
             if (themedIds.Contains(id)) continue;
 
             string name = node.name.ToLowerInvariant();
-            bool isBackground = ContainsAny(name, "background", "panel", "plate", "backing", "barouter", "container", "windowbg", "menu_bg") ||
-                name == "bg" || name.StartsWith("bg_") || name.EndsWith("_bg");
+            bool isBackground = ContainsAny(name, "background", "panel", "plate", "backing", "barouter", "container", "windowbg", "menu_bg", "inventory", "statistics", "statistic", "rewardcard", "offerbackground", "chestwindow", "popupwindow") ||
+                name == "bg" || name.StartsWith("bg_") || name.EndsWith("_bg") || IsLargeImageSurface(node);
             bool isFrame = ContainsAny(name, "frame", "border", "outline", "rim");
             bool isFill = ContainsAny(name, "fill", "foreground", "progress", "barfill");
             bool isHealth = HasHudRole(node, "health", "hp", "shield");
@@ -413,7 +476,13 @@ internal sealed class IOSUiReadability : MonoBehaviour
                 }
                 else if (isBackground)
                 {
-                    graphic.color = new Color(0.105f, 0.078f, 0.060f, original.a);
+                    // Preserve rarity/status hue while lowering brightness; neutral panels become deep walnut.
+                    float maxChannel = Mathf.Max(original.r, Mathf.Max(original.g, original.b));
+                    float minChannel = Mathf.Min(original.r, Mathf.Min(original.g, original.b));
+                    bool saturatedSurface = (maxChannel - minChannel) > 0.16f;
+                    graphic.color = saturatedSurface
+                        ? new Color(original.r * 0.62f, original.g * 0.62f, original.b * 0.62f, original.a)
+                        : new Color(0.105f, 0.070f, 0.045f, original.a);
 
                     // Add a lightweight bronze edge to actual HUD panel surfaces.
                     if (ContainsAny(name, "panel", "plate", "barouter", "backing"))
@@ -451,6 +520,15 @@ internal sealed class IOSUiReadability : MonoBehaviour
                 themedIds.Add(id);
             }
         }
+    }
+
+    private static bool IsLargeImageSurface(Transform node)
+    {
+        Image image = node != null ? node.GetComponent<Image>() : null;
+        RectTransform rect = node as RectTransform;
+        if (image == null || rect == null) return false;
+        // Catch unnamed Unity-generated card/window backgrounds without tinting small item icons.
+        return rect.rect.width * rect.rect.height >= 14000f && rect.rect.width >= 90f && rect.rect.height >= 38f;
     }
 
     private static bool HasHudRole(Transform node, params string[] tokens)
