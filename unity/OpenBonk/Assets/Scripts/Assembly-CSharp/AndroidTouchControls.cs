@@ -487,7 +487,7 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
         var rect = (RectTransform)text.transform; rect.SetParent(bar, false); rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
         rect.anchoredPosition = new Vector2(0, -255); rect.sizeDelta = new Vector2(1400, 110);
         selectedLabel = text.GetComponent<TextMeshProUGUI>(); selectedLabel.font = TMP_Settings.defaultFontAsset;
-        selectedLabel.fontSize = 25; selectedLabel.alignment = TextAlignmentOptions.Center; selectedLabel.raycastTarget = false;
+        selectedLabel.fontSize = 25; selectedLabel.alignment = TextAlignmentOptions.Center; selectedLabel.color = new Color(.91f, .84f, .73f, .96f); selectedLabel.raycastTarget = false;
         toolbar.SetActive(false);
         toggle.transform.SetAsLastSibling();
         RefreshLabelsButton();
@@ -578,8 +578,8 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
     {
         if (toggleLabel == null || toggleBackground == null) return;
         toggleLabel.text = Editing ? (Spanish ? "Listo" : "Done") : (Spanish ? "Editar" : "Edit");
-        toggleLabel.color = new Color(.96f, .97f, .90f, Editing ? .95f : .72f);
-        toggleBackground.color = new Color(.06f, .1f, .12f, Editing ? .78f : .36f);
+        toggleLabel.color = new Color(.91f, .84f, .73f, Editing ? .98f : .82f);
+        toggleBackground.color = new Color(.20f, .135f, .085f, Editing ? .92f : .72f);
     }
     private void Refresh()
     {
@@ -596,11 +596,26 @@ internal sealed class AndroidTouchLayoutEditor : MonoBehaviour
         var obj = new GameObject(id, typeof(RectTransform), typeof(Image), typeof(Button));
         var rect = (RectTransform)obj.transform; rect.SetParent(parent, false);
         rect.anchorMin = rect.anchorMax = center ? new Vector2(.5f, 1) : new Vector2(0, 1); rect.anchoredPosition = position; rect.sizeDelta = size;
-        obj.GetComponent<Image>().color = new Color(.06f, .1f, .12f, .92f); obj.GetComponent<Button>().onClick.AddListener(click);
+        obj.GetComponent<Image>().color = new Color(.20f, .135f, .085f, .94f);
+        var button = obj.GetComponent<Button>();
+        var colors = button.colors;
+        colors.normalColor = new Color(.34f, .235f, .155f, 1f);
+        colors.highlightedColor = new Color(.52f, .365f, .225f, 1f);
+        colors.pressedColor = new Color(.22f, .145f, .09f, 1f);
+        colors.selectedColor = new Color(.61f, .43f, .265f, 1f);
+        colors.disabledColor = new Color(.24f, .20f, .16f, .58f);
+        colors.fadeDuration = .12f;
+        button.colors = colors;
+        button.onClick.AddListener(click);
+        var edge = obj.AddComponent<UnityEngine.UI.Outline>();
+        edge.effectColor = new Color(.58f, .38f, .20f, .88f);
+        edge.effectDistance = new Vector2(1.5f, -1.5f);
+        edge.useGraphicAlpha = true;
         var child = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)); var tr = (RectTransform)child.transform;
         tr.SetParent(rect, false); tr.anchorMin = Vector2.zero; tr.anchorMax = Vector2.one; tr.offsetMin = tr.offsetMax = Vector2.zero;
         var label = child.GetComponent<TextMeshProUGUI>(); label.font = TMP_Settings.defaultFontAsset; label.fontSize = 24; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
         label.text = Spanish ? (id == "Customize" ? "Editar" : id == "Done" ? "Listo" : id == "Reset" ? "Reiniciar" : id == "Swap" ? "Cambiar" : id == "Show" ? "Visible" : id == "All" ? "Todos" : id == "Opacity -" ? "Opacidad -" : id == "Opacity +" ? "Opacidad +" : id == "Grid" ? "Cuadrícula" : id == "Slot" ? "Perfil" : id == "Save" ? "Guardar" : id == "Load" ? "Cargar" : id == "Auto run" ? "Autoavance" : id) : (id == "Customize" ? "Edit" : id);
+        label.color = new Color(.91f, .84f, .73f, .96f);
         return obj;
     }
 }
@@ -626,7 +641,7 @@ internal sealed class AndroidTouchLayoutTarget : MonoBehaviour, IPointerDownHand
         originalPosition = rect.anchoredPosition; originalAnchor = rect.anchorMin;
         canvasGroup = rect.gameObject.AddComponent<CanvasGroup>();
         selectionOutline = rect.gameObject.AddComponent<UnityEngine.UI.Outline>();
-        selectionOutline.effectColor = new Color(.83f, .96f, .37f, 1f);
+        selectionOutline.effectColor = new Color(.76f, .53f, .31f, 1f);
         selectionOutline.effectDistance = new Vector2(5, -5);
         LoadSettings();
     }
