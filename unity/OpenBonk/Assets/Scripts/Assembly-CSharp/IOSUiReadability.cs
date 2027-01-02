@@ -380,13 +380,16 @@ internal sealed class IOSUiReadability : MonoBehaviour
             if (themedIds.Contains(id)) continue;
 
             string name = node.name.ToLowerInvariant();
-            bool isBackground = ContainsAny(name, "background", "bg", "panel", "plate", "backing", "barouter", "container");
+            bool isBackground = ContainsAny(name, "background", "panel", "plate", "backing", "barouter", "container", "windowbg", "menu_bg") ||
+                name == "bg" || name.StartsWith("bg_") || name.EndsWith("_bg");
             bool isFrame = ContainsAny(name, "frame", "border", "outline", "rim");
             bool isFill = ContainsAny(name, "fill", "foreground", "progress", "barfill");
             bool isHealth = HasHudRole(node, "health", "hp", "shield");
             bool isXp = HasHudRole(node, "xp", "experience");
             bool isGold = HasHudRole(node, "gold", "coin");
             bool isSilver = HasHudRole(node, "silver");
+
+            ApplySelectableTheme(node, name);
 
             Graphic graphic = node.GetComponent<Graphic>();
             if (graphic != null)
@@ -438,7 +441,7 @@ internal sealed class IOSUiReadability : MonoBehaviour
             }
 
             TMP_Text label = node.GetComponent<TMP_Text>();
-            if (label != null && IsNeutralLight(label.color))
+            if (label != null && IsNeutralTextColor(label.color))
             {
                 Color textColor = isGold ? new Color(0.94f, 0.73f, 0.39f)
                     : isSilver ? new Color(0.78f, 0.80f, 0.77f)
@@ -464,11 +467,44 @@ internal sealed class IOSUiReadability : MonoBehaviour
         return false;
     }
 
-    private static bool IsNeutralLight(Color color)
+    // Keep all selectable controls in one walnut/bronze language. Only the
+    // control surface is tinted; child icons and rarity artwork remain untouched.
+    private static void ApplySelectableTheme(Transform node, string lowerName)
     {
+        Selectable selectable = node.GetComponent<Selectable>();
+        if (selectable == null) return;
+
+        ColorBlock colors = selectable.colors;
+        colors.normalColor = new Color(0.34f, 0.235f, 0.155f, 1f);
+        colors.highlightedColor = new Color(0.52f, 0.365f, 0.225f, 1f);
+        colors.pressedColor = new Color(0.22f, 0.145f, 0.09f, 1f);
+        colors.selectedColor = new Color(0.61f, 0.43f, 0.265f, 1f);
+        colors.disabledColor = new Color(0.24f, 0.20f, 0.16f, 0.58f);
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = 0.12f;
+        selectable.colors = colors;
+
+        Graphic target = selectable.targetGraphic;
+        if (target == null) return;
+        string targetName = target.name.ToLowerInvariant();
+        bool surface = target is Image && (((Image)target).sprite == null ||
+            ContainsAny(targetName, "button", "btn", "background", "plate", "frame", "base", "tab"));
+        surface |= ContainsAny(lowerName, "button", "btn", "tab", "toggle", "setting", "confirm", "cancel", "play");
+        if (surface)
+        {
+            Color current = target.color;
+            target.color = new Color(0.34f, 0.235f, 0.155f, current.a);
+        }
+    }
+
+    private static bool IsNeutralTextColor(Color color)
+    {
+        if (color.a < 0.15f) return false;
         float max = Mathf.Max(color.r, Mathf.Max(color.g, color.b));
         float min = Mathf.Min(color.r, Mathf.Min(color.g, color.b));
-        return max > 0.62f && (max - min) < 0.24f;
+        // Include both dark and light neutral labels, but leave saturated gameplay
+        // states, rarity colors, health warnings and item artwork unchanged.
+        return (max - min) < 0.20f && max < 0.94f;
     }
 
     private void BoostPopupWindow(Transform panel, float scale, bool skipActionBadges)
